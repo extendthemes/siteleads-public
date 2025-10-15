@@ -1,0 +1,13 @@
+.components-input-control:not(.extra-1) {
+	&.--has-error {
+		input:not(:focus, :active) {
+			outline: 1px solid red;
+		}
+	}
+}
+
+.components-base-control:has(.components-base-control__label + .--has-error) {
+	.components-base-control__label {
+		color: red;
+	}
+}

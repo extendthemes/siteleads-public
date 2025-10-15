@@ -1,0 +1,83 @@
+/* liwi */
+.siteleads-input-with-icons-control {
+	$liwi-icon-color: rgba(0, 0, 0, 1);
+	$liwi-border-color: rgba(224, 230, 240, 1);
+	$liwi-background-color: #fff;
+
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+
+	.siteleads-input-with-icons-control__label {
+		color: rgba(6, 18, 54, 0.8);
+		font-weight: 400;
+		padding-left: 4px;
+		font-size: 14px;
+		line-height: 1;
+	}
+
+	.siteleads-input-with-icons-control__input-container {
+		display: flex;
+		align-items: center;
+		border: 1px solid $liwi-border-color;
+		border-radius: 4px;
+		background-color: $liwi-background-color;
+	}
+
+	.siteleads-text-input {
+		flex-grow: 1;
+		border: none;
+		//padding: 8px 12px;
+		outline: none;
+		font-size: 1rem;
+
+		&::placeholder {
+			color: rgba(0, 0, 0, 0.54);
+			font-size: 14px;
+		}
+	}
+
+	.siteleads-toolbar {
+		display: flex;
+		align-items: center;
+		border-left: 1px solid $liwi-border-color;
+	}
+
+	.siteleads-icon-button {
+		background: rgba(246, 248, 251, 1);
+		border: none;
+		cursor: pointer;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 32px;
+		height: 32px;
+		font-size: 14px;
+		color: $liwi-icon-color;
+		border-right: 1px solid $liwi-border-color;
+
+		&.--toggle-enabled {
+			background-color: rgba(215, 227, 251, 1);
+		}
+	}
+
+	.siteleads-icon-button:last-child {
+		border-right: none;
+	}
+
+	.siteleads-bold-text {
+		font-weight: 700;
+	}
+
+	.siteleads-italic-text {
+		font-style: italic;
+	}
+
+	.siteleads-underline-text {
+		text-decoration: underline;
+	}
+
+	.siteleads-emoji-text {
+		font-size: 1.5rem;
+	}
+}

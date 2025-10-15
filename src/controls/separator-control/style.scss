@@ -1,0 +1,36 @@
+.siteleads-separator-control {
+	--siteleads-border-color: rgba(216, 220, 223, 1);
+
+	position: relative;
+	padding-top: 20px;
+	padding-bottom: 20px;
+
+	&__label {
+		position: relative;
+		display: block;
+		z-index: 10;
+		width: max-content;
+		white-space: nowrap;
+		padding: 0 10px 0 30px;
+		font-size: 12px;
+		background-color: white;
+	}
+
+	&.--is-pro {
+		.siteleads-separator-control__label {
+			background-color: white;
+			background-color: rgba(235, 30, 122, 1);
+			color: white;
+			border-radius: 2px;
+			padding: 2px 5px;
+			/* font-weight: 600; */
+		}
+	}
+
+	&__inner {
+		position: absolute;
+		top: 50%;
+		width: 100%;
+		border-bottom: 1px solid var(--siteleads-border-color);
+	}
+}

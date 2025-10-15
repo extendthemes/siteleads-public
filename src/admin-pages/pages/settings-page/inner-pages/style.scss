@@ -1,0 +1,10 @@
+@import "./create-widget/style";
+@import "./channel-selection/style";
+@import "./customization/style";
+@import "./welcome/style";
+
+/* Congratulations Notice */
+$color_1: var(--ks-primary-color);
+$color_2: rgba(6, 18, 54, 0.5);
+$background-color_1: rgba(239, 243, 245, 1);
+$background-color_2: #f0f4f8;

@@ -1,0 +1,13 @@
+{
+	"widgets": {
+		"props": {
+			"ids": []
+		},
+		"style": {}
+	},
+	"internal": {
+		"props": {
+			"showDebug": false
+		}
+	}
+}

@@ -1,0 +1,14 @@
+<svg viewBox="0 0 117 118" fill="none" xmlns="http://www.w3.org/2000/svg">
+	<path d="M6 0.5H111C114.038 0.5 116.5 2.96243 116.5 6V112C116.5 115.038 114.038 117.5 111 117.5H6C2.96243 117.5 0.5 115.038 0.5 112V6C0.500001 2.96243 2.96243 0.5 6 0.5Z" stroke="currentColor"/>
+	<circle cx="98" cy="99" r="9" fill="#BBBFC4"/>
+	<path d="M100.748 96.0518C101.121 95.9217 101.478 96.2795 101.348 96.6521L99.1758 102.86C99.0346 103.262 98.4736 103.285 98.3006 102.895L97.2523 100.537L98.7277 99.0611C98.7763 99.0089 98.8028 98.94 98.8015 98.8687C98.8003 98.7975 98.7714 98.7295 98.721 98.6791C98.6706 98.6287 98.6026 98.5999 98.5314 98.5986C98.4602 98.5974 98.3912 98.6238 98.3391 98.6724L96.8632 100.148L94.5048 99.0996C94.1151 98.9261 94.1382 98.3655 94.5404 98.2243L100.748 96.0518Z" fill="white"/>
+	<rect x="11" y="10" width="96" height="71" rx="4" fill="#BBBFC4" fill-opacity="0.2"/>
+	<circle cx="29" cy="99" r="9" fill="#BBBFC4" fill-opacity="0.2"/>
+	<circle cx="52" cy="99" r="9" fill="#BBBFC4" fill-opacity="0.2"/>
+	<circle cx="75" cy="99" r="9" fill="#BBBFC4" fill-opacity="0.2"/>
+	<path d="M11 14C11 11.7909 12.7909 10 15 10H103C105.209 10 107 11.7909 107 14V20H11V14Z" fill="#BBBFC4" fill-opacity="0.2"/>
+	<rect x="19" y="27" width="79" height="4" rx="2" fill="#BBBFC4" fill-opacity="0.2"/>
+	<rect x="19" y="34" width="66" height="4" rx="2" fill="#BBBFC4" fill-opacity="0.2"/>
+	<rect x="19" y="41" width="66" height="4" rx="2" fill="#BBBFC4" fill-opacity="0.2"/>
+	<path d="M100.689 16.3107L102 15L103.311 16.3107M103.311 13.6892L102 15L100.689 13.6892" stroke="#BBBFC4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

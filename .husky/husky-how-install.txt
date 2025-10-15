@@ -1,0 +1,13 @@
+//For windows
+//Open powershell as administrator
+Set-ExecutionPolicy RemoteSigned
+
+//run command
+./node_modules/.bin/husky add .husky/pre-commit "npx --no-install lint-staged"
+
+//For windows put back the old policy
+ Set-ExecutionPolicy Restricted
+
+
+//How to run linting manually
+ npx --no-install lint-staged

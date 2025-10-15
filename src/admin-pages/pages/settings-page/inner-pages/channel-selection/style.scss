@@ -1,0 +1,17 @@
+#siteleads-page {
+	@import "./styles/react-phone-style.scss";
+
+	.channel-selection-inner-page {
+		.components-base-control:has(.siteleads-widget-name) {
+			//padding: 30px 40px 0 40px;
+			max-width: 50%;
+
+			input {
+				background-color: rgba(245, 246, 248, 1);
+				border-color: rgba(216, 220, 223, 1);
+				//color: rgba(0, 0, 0, 0.54);
+				padding: 0 10px;
+			}
+		}
+	}
+}

@@ -1,0 +1,73 @@
+.siteleads-prefixed-input-control {
+	--prefixed-control-height: 35; // px value
+	--prefixed-control-border-color: rgba(216, 220, 223, 1);
+
+	display: flex;
+	align-items: center;
+	border: 1px solid var(--prefixed-control-border-color);
+	border-radius: 3px;
+	width: 100%;
+	background: white;
+	//overflow: hidden;
+	height: 35px;
+	font-weight: 500;
+
+	select.components-select-control__input:not(.extra-1),
+	input.components-text-control__input {
+		height: calc(var(--prefixed-control-height) - 2px) !important;
+		min-height: calc(var(--prefixed-control-height) - 2px) !important;
+		font-size: 16px;
+	}
+
+	.components-input-control__backdrop {
+		border: none !important;
+	}
+
+	select {
+		padding: 0 0 0 10px !important;
+		text-align: center;
+
+		+ .components-input-control__suffix {
+			display: none;
+		}
+	}
+
+	input {
+		flex: 1;
+		border: none !important;
+		height: 100%;
+		margin: 0;
+
+		&:focus {
+			box-shadow: none !important;
+		}
+
+		/*&:-webkit-autofill {
+			-webkit-box-shadow: 0 0 0px 1000px white inset !important;
+			-webkit-text-fill-color: red !important;
+		}*/
+
+		&::placeholder {
+			font-weight: 400;
+		}
+	}
+
+	&__separator {
+		height: 22px;
+		width: 1px;
+		background-color: lightgrey;
+		margin: 0 8px 0 12px;
+	}
+
+	> div:has(input) {
+		flex: 1;
+	}
+
+	> .components-base-control:has(select) {
+		height: calc(var(--prefixed-control-height) - 2px);
+	}
+
+	&:has(input:focus, select:focus) {
+		border-color: var(--ks-primary-dark-gray-color) !important;
+	}
+}

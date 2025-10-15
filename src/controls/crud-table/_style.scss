@@ -1,0 +1,47 @@
+.siteleads-templates-crud-table {
+	&__header {
+		margin-bottom: 10px;
+		display: flex;
+		justify-content: flex-end;
+
+		button.components-button.is-primary {
+			display: flex;
+			justify-content: center;
+			min-width: 100px;
+		}
+	}
+
+	table {
+		thead {
+			height: 60px;
+		}
+
+		td {
+			vertical-align: middle;
+
+			&:last-child {
+				//width: 1px;
+				> * {
+					padding-left: 10px;
+					padding-right: 10px;
+				}
+			}
+		}
+	}
+
+	&__empty-content {
+		display: flex;
+		justify-content: center;
+		align-items: center;
+		min-height: 200px;
+		font-size: 20px;
+		font-weight: 500;
+	}
+}
+
+.siteleads-templates-crud-table__empty-content {
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	min-height: 200px;
+}

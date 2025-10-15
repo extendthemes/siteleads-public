@@ -1,0 +1,32 @@
+<svg  viewBox="0 0 61 50" fill="none" xmlns="http://www.w3.org/2000/svg">
+	<g filter="url(#filter0_dddd_36_203)">
+		<circle cx="30.5" cy="24.5" r="21.5" fill="currentColor" stroke="white" stroke-width="2"/>
+		<path d="M26.3333 24.5H26.3438M30.5 24.5H30.5104M34.6667 24.5H34.6771M39.875 24.5C39.875 29.1021 35.6771 32.8333 30.5 32.8333C28.9675 32.8372 27.4533 32.4995 26.0677 31.8448L21.125 32.8333L22.5781 28.9583C21.6583 27.6687 21.125 26.1396 21.125 24.5C21.125 19.8979 25.3229 16.1667 30.5 16.1667C35.6771 16.1667 39.875 19.8979 39.875 24.5Z" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+	</g>
+	<defs>
+		<filter id="filter0_dddd_36_203" x="0" y="0" width="61" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+			<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+			<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+			<feOffset dy="1"/>
+			<feGaussianBlur stdDeviation="1.5"/>
+			<feColorMatrix type="matrix" values="0 0 0 0 0.458824 0 0 0 0 0.458824 0 0 0 0 0.458824 0 0 0 0.13 0"/>
+			<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_36_203"/>
+			<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+			<feOffset dy="5"/>
+			<feGaussianBlur stdDeviation="2.5"/>
+			<feColorMatrix type="matrix" values="0 0 0 0 0.458824 0 0 0 0 0.458824 0 0 0 0 0.458824 0 0 0 0.11 0"/>
+			<feBlend mode="normal" in2="effect1_dropShadow_36_203" result="effect2_dropShadow_36_203"/>
+			<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+			<feOffset dy="11"/>
+			<feGaussianBlur stdDeviation="3.5"/>
+			<feColorMatrix type="matrix" values="0 0 0 0 0.458824 0 0 0 0 0.458824 0 0 0 0 0.458824 0 0 0 0.07 0"/>
+			<feBlend mode="normal" in2="effect2_dropShadow_36_203" result="effect3_dropShadow_36_203"/>
+			<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+			<feOffset dy="19"/>
+			<feGaussianBlur stdDeviation="4"/>
+			<feColorMatrix type="matrix" values="0 0 0 0 0.458824 0 0 0 0 0.458824 0 0 0 0 0.458824 0 0 0 0.02 0"/>
+			<feBlend mode="normal" in2="effect3_dropShadow_36_203" result="effect4_dropShadow_36_203"/>
+			<feBlend mode="normal" in="SourceGraphic" in2="effect4_dropShadow_36_203" result="shape"/>
+		</filter>
+	</defs>
+</svg>

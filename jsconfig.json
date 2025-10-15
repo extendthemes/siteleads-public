@@ -1,0 +1,18 @@
+{
+	"compilerOptions": {
+		"baseUrl": "./",
+		"paths": {
+			"@site-leads/*": ["src/*"],
+			"~/*": ["./node_modules"]
+		},
+		"sourceMap": true,
+		"declaration": false,
+		"moduleResolution": "node",
+		"emitDecoratorMetadata": true,
+		"experimentalDecorators": true,
+		"target": "es2015",
+		"module": "esnext",
+		"checkJs": true
+	},
+	"exclude": ["node_modules", "build"]
+}

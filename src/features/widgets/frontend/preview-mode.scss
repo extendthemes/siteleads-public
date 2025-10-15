@@ -1,0 +1,7 @@
+html:has(.floating-container-widget.--preview-mode) {
+	margin-top: 0 !important;
+
+	#wpadminbar {
+		display: none;
+	}
+}

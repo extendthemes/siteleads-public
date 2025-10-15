@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="utf-8"?>
+<project basedir="." default="start">
+	<property description="System environment variables" environment="env" />
+    <property name="source_dir" value="${basedir}"/>
+    <property name="build_dir" value="${basedir}/../build"/>
+    <property name="zip_dir" value="${basedir}/../zip"/>
+    <property name="compose_dir" value="${basedir}/../compose"/>
+
+	<!-- determine plugin version number -->
+	<condition property="version" value="${env.VERSION}" else="${env.VERSION_BASE}">
+		<isset property="env.VERSION" />
+	</condition>
+	<!-- add suffix to plugin version -->
+	<condition property="build_version" value="${version}${env.VERSION_SUFFIX}" else="${version}">
+		<isset property="env.VERSION_SUFFIX" />
+	</condition>
+	<condition property="plugin_folder_suffix" value="${env.PLUGIN_FOLDER_SUFFIX}" else="">
+		<isset property="env.PLUGIN_FOLDER_SUFFIX" />
+	</condition>
+	<condition property="domain-suffix" value="-pro" else="">
+		<not>
+			<equals arg1="${env.FREE}" arg2="true" />
+		</not>
+	</condition>
+	<condition property="name-suffix" value=" PRO" else="">
+		<not>
+			<equals arg1="${env.FREE}" arg2="true" />
+		</not>
+	</condition>
+
+
+	<property name="plugin_folder_name" value="siteleads${domain-suffix}">
+	</property>
+	<property name="plugin-name" value="SiteLeads${name-suffix}">
+	</property>
+
+
+	<echo message="###### PLugin domain version: ${plugin-domain}" />
+	<echo message="###### Building version: ${build_version}" />
+	<target description="Clean Up" name="clean">
+		<delete quiet="false" failonerror="false" verbose="true" dir="${zip_dir}" />
+		<delete quiet="false" failonerror="false" verbose="true" dir="${compose_dir}" />
+		<delete quiet="false" failonerror="false" verbose="true">
+			<fileset dir="${build_dir}">
+				<exclude name="**\*node_modules\**" />
+				<exclude name="**\*.prev-translations\**" />
+			</fileset>
+		</delete>
+		<delete quiet="false" failonerror="false" verbose="true">
+			<fileset dir="${build_dir}\node_modules\.cache" />
+		</delete>
+		<mkdir dir="${zip_dir}" />
+		<mkdir dir="${compose_dir}" />
+	</target>
+
+
+	<target description="Prepare archive content" name="prepare_content" depends="clean">
+		<copy verbose="true" todir="${build_dir}">
+			<fileset dir="${source_dir}">
+				<exclude name="**\*.svn" />
+				<exclude name="**\*build.xml" />
+				<exclude name="**\*.sh" />
+				<exclude name=".vscode\**" />
+				<exclude name="**\*wp-cli.phar" />
+			</fileset>
+		</copy>
+	</target>
+	<target description="Compile" name="compile" depends="prepare_content">
+		<exec executable="/bin/bash" failonerror="true">
+			<arg value="${source_dir}/build.sh" />
+			<arg value="${build_dir}" />
+		</exec>
+		<exec executable="composer" failonerror="true">
+			<arg value="install" />
+			<arg value="--verbose" />
+			<arg value="--optimize-autoloader" />
+			<arg value="-d" />
+			<arg value="${build_dir}" />
+		</exec>
+
+		<!-- RUN composer install again with no-dev flag to remove the dev dependecies -->
+		<exec executable="composer" failonerror="true">
+			<arg value="install" />
+			<arg value="--no-dev" />
+			<arg value="--verbose" />
+			<arg value="--optimize-autoloader" />
+			<arg value="-d" />
+			<arg value="${build_dir}" />
+		</exec>
+	</target>
+	<target description="Set Version" name="set_version">
+		<replace file="${build_dir}/plugin.php" token="@@plugin-name@@" value="${plugin-name}" />
+		<replace file="${build_dir}/plugin.php" token="@@buildversion@@" value="${build_version}" />
+		<replace file="${build_dir}/plugin.php" token="@@buildnumber@@" value="${env.BUILD_NUMBER}" />
+		<replace file="${build_dir}/readme.txt" token="@@buildversion@@" value="${build_version}" />
+	</target>
+	<target description="Fix new line" name="fix">
+		<echo message="Change new lines to unix style" />
+		<fixcrlf srcdir="${compose_dir}" includes="**/*.php **/*.css **/*.js  **/README*" eol="unix" eof="asis" />
+	</target>
+	<target description="Compose Artifact" name="compose" depends="compile,set_version">
+		<copy verbose="true" todir="${compose_dir}/${plugin_folder_name}${plugin_folder_suffix}">
+			<fileset dir="${build_dir}">
+				<exclude name="**\*.svn" />
+				<exclude name=".vscode\**" />
+				<exclude name=".vscode" />
+				<exclude name=".husky\**" />
+				<exclude name=".husky" />
+				<exclude name="**\*.nvmrc" />
+				<exclude name="**\*.node-version" />
+				<exclude name="src\**" />
+				<exclude name="**\*bin\**" />
+				<exclude name="**\*node_modules\**" />
+				<!-- <exclude name="**\*composer.json" /> -->
+				<exclude name="**\*package.json" />
+				<exclude name="**\*package-lock.json" />
+				<exclude name="**\*.env" />
+				<exclude name="**\*.editorconfig" />
+				<exclude name="**\*.eslintignore" />
+				<exclude name="**\*.eslintrc.js" />
+				<exclude name="**\*wp-cli.phar" />
+				<exclude name="**\*.npmrc" />
+				<exclude name="**\*.prettierrc.js" />
+				<exclude name="**\*.prettierignore" />
+				<exclude name="**\*.stylelintrc.json" />
+				<exclude name="**\*babel.config.js" />
+				<exclude name="**\*build.sh" />
+				<exclude name="**\*build.xml" />
+				<exclude name="**\*phpcs.xml" />
+				<exclude name="**\*composer.lock" />
+				<exclude name="**\*jsconfig.json" />
+				<exclude name="**\*lerna.json" />
+				<exclude name="**\*tsconfig.base.json" />
+				<exclude name="**\*tsconfig.json" />
+				<exclude name="**\*webpack.config.js" />
+
+
+				<exclude name="**\*components.json" />
+				<exclude name="**\*postcss.config.js" />
+				<exclude name="**\*tailwind.config.js" />
+			</fileset>
+		</copy>
+	</target>
+	<target description="start build" name="start" depends="compose,fix">
+		<zip destfile="${zip_dir}/${plugin_folder_name}-v${build_version}-build${env.BUILD_NUMBER}.zip">
+			<zipfileset dir="${compose_dir}">
+				<include name="${plugin_folder_name}/**/**" />
+			</zipfileset>
+		</zip>
+	</target>
+</project>

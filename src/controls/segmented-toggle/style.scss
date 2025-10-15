@@ -1,0 +1,55 @@
+/* lsc */
+.siteleads-segmented-control {
+	$lsc-border-color: rgba(216, 220, 223, 1);
+	$lsc-background-color: rgba(246, 248, 251, 1);
+	$lsc-text-color: rgba(6, 18, 54, 0.8);
+	$lsc-active-text-color: rgba(215, 227, 251, 1);
+
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	width: max-content;
+
+	.siteleads-label {
+		color: $lsc-text-color;
+		font-weight: 400;
+		padding-left: 4px;
+		font-size: 14px;
+		line-height: 1;
+
+		&:empty {
+			display: none;
+		}
+	}
+
+	.siteleads-button-group {
+		display: flex;
+		align-items: center;
+		background-color: rgba(246, 248, 251, 1);
+		border: 1px solid $lsc-border-color;
+		border-radius: 4px;
+		overflow: hidden;
+		height: 35px;
+	}
+
+	button {
+		background-color: $lsc-background-color;
+		color: $lsc-text-color;
+		border: none !important;
+		cursor: pointer;
+		font-weight: 500;
+		white-space: nowrap;
+		font-size: 14px;
+		width: 100%;
+		border-radius: 2px;
+		padding: 8px 10px;
+
+		&:not(:last-child) {
+			border-right: 1px solid $lsc-border-color;
+		}
+
+		&.siteleads-button--active {
+			background-color: rgba(215, 227, 251, 1);
+		}
+	}
+}
