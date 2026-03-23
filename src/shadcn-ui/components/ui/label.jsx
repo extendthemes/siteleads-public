@@ -2,10 +2,10 @@ import * as React from 'react';
 import * as LabelPrimitive from '@radix-ui/react-label';
 import { cva } from 'class-variance-authority';
 
-import { cn } from '@site-leads/shadcn-ui/lib/utils';
+import { cn } from '@siteleads/shadcn-ui/lib/utils';
 
 const labelVariants = cva(
-	'text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70'
+	'text-sm leading-[1.4] peer-disabled:cursor-not-allowed peer-disabled:opacity-70'
 );
 
 const Label = React.forwardRef(({ className, ...props }, ref) => (

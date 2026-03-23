@@ -1,9 +1,9 @@
-import { ToggleControl as WpToggleControl } from '@wordpress/components';
+import { __ } from '@wordpress/i18n';
 import classnames from 'classnames';
 
 const defaultStateLabels = {
-	active: 'Active',
-	inactive: 'Inactive',
+	active: __('Active', 'siteleads'),
+	inactive: __('Inactive', 'siteleads'),
 };
 
 const ToggleControl = ({
@@ -46,8 +46,6 @@ const ToggleControl = ({
 			{label && labelPosition === 'after' && <p>{label}</p>}
 		</div>
 	);
-
-	return <WpToggleControl {...props} checked={value} />;
 };
 
 export { ToggleControl };

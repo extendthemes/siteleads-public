@@ -1,5 +1,5 @@
 import { SmallMediaPicker } from './../../small-media-picker';
-import { withColibriPath } from '@site-leads/core';
+import { withColibriPath } from '@siteleads/core';
 
 const SmallMediaPickerWithPath = withColibriPath(SmallMediaPicker);
 export { SmallMediaPickerWithPath };

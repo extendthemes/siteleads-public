@@ -3,9 +3,9 @@ import { partial, noop, find } from 'lodash';
 import { useEffect, useState, useCallback } from '@wordpress/element';
 import { useInstanceId } from '@wordpress/compose';
 import { NavigableMenu, Button } from '@wordpress/components';
-import { usePluginData } from '@site-leads/core';
+import { usePluginData } from '@siteleads/core';
 import _ from 'lodash';
-import { getAssetPath } from '@site-leads/utils';
+import { getAssetPath } from '@siteleads/utils';
 
 const TabButton = ({ tabId, onClick, children, selected, ...rest }) => (
 	<Button
@@ -90,18 +90,39 @@ const TabPanel = ({
 		} else {
 			handleClick('welcome-tab');
 		}
-	}, [
-		isEditingWidget,
-		setIsEditingWidget,
-		pluginData,
-		unsetCurrentWidget,
-		handleClick,
-	]);
+	}, [pluginData, selected, unsetCurrentWidget, isEditingWidget]);
 
 	return (
 		<div className={className}>
-			<header className="siteleads-feature-content-header">
+			<header className="kubio-feature-content-header">
 				<img src={getAssetPath('/icons/logo.svg')} alt="Logo" />
+
+				{/*<div className={'siteleads-header-buttons-container'}>
+					{!showCreateButton && (
+						<Button
+							variant={'secondary'}
+							onClick={onCancel}
+						>
+							Cancel
+						</Button>
+					)}
+
+					{showCreateButton && !ids?.length && (
+						<Button
+							variant={'primary'}
+							onClick={() => setSelected('create-widget-tab')}
+						>
+							{__('Create widget', 'siteleads')}
+						</Button>
+					)}
+					{(!showCreateButton || pluginDataHasChanges) &&
+						!isSaving && (
+							<SaveButton
+								selectedTabName={selectedTab.name}
+								onPublish={() => setSelected('widgets-tab')}
+							/>
+						)}
+				</div>*/}
 			</header>
 
 			<div className={'components-tab-panel__tabs-outer'}>

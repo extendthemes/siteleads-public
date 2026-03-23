@@ -2,7 +2,8 @@
 	"name": "siteleads/siteleads",
 	"autoload": {
 		"psr-4": {
-			"SiteLeads\\": "lib/"
+			"SiteLeads\\": "lib/",
+			"SiteLeads\\PRO\\": "pro/src"
 		}
 	},
 	"require": {
@@ -10,13 +11,13 @@
 		"lodash-php/lodash-php": "0.1.0"
 	},
 	"require-dev": {
-		"dealerdirect/phpcodesniffer-composer-installer": "0.7",
-		"squizlabs/php_codesniffer": "^3.5",
+		"dealerdirect/phpcodesniffer-composer-installer": "^1.2",
+		"squizlabs/php_codesniffer": "^3.13",
 		"phpcompatibility/php-compatibility": "^9.3",
-		"wp-coding-standards/wpcs": "^2.2",
-		"sirbrillig/phpcs-variable-analysis": "^2.8",
-		"phpcompatibility/phpcompatibility-wp": "*",
-		"slevomat/coding-standard": "^7.0"
+		"wp-coding-standards/wpcs": "^3.3",
+		"sirbrillig/phpcs-variable-analysis": "^2.13",
+		"phpcompatibility/phpcompatibility-wp": "^2.1",
+		"slevomat/coding-standard": "^8.15"
 	},
 	"scripts": {
 		"format": "\"vendor/bin/phpcbf\" --standard=phpcs.xml ",

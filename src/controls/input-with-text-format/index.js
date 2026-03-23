@@ -1,4 +1,5 @@
 import { useCallback } from '@wordpress/element';
+import { __ } from '@wordpress/i18n';
 import classnames from 'classnames';
 
 const toggleOptions = [
@@ -6,13 +7,6 @@ const toggleOptions = [
 	{ label: 'I', value: 'italic' },
 	{ label: 'U', value: 'underline' },
 ];
-
-/*
-const data = {
-	value: 'Hello World',
-	format: ['bold'],
-}
-*/
 
 const InputWithTextFormatControl = ({
 	label,
@@ -22,7 +16,7 @@ const InputWithTextFormatControl = ({
 	},
 	name,
 	onChange,
-	placeholder = 'Enter text here...',
+	placeholder = __('Enter text here…', 'siteleads'),
 	className,
 	//onToggleChange,
 	...rest
@@ -90,12 +84,6 @@ const InputWithTextFormatControl = ({
 							</span>
 						</button>
 					))}
-
-					{/*<button className="siteleads-icon-button siteleads-emoji-icon">
-						<span className="siteleads-emoji-text">
-							<Icon icon={EmojiIcon} size={16} />
-						</span>
-					</button>*/}
 				</div>
 			</div>
 		</div>

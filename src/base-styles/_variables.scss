@@ -96,3 +96,5 @@ $theme-descriptive-text: $ui-medium-gray;
 	--kubio-system-fonts: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
 		Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
 }
+
+@import "./widget-icon-style.scss";

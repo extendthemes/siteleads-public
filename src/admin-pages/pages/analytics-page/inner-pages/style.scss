@@ -1,0 +1,51 @@
+#siteleads-page[data-page="analytics"] {
+	main {
+		display: grid;
+		grid-template-columns: repeat(2, 1fr);
+		gap: 40px;
+	}
+}
+
+#siteleads-page[data-page="analytics"] {
+	.siteleads-inner-page {
+		//padding: 30px;
+		margin-inline: auto;
+
+		h3 {
+			font-weight: 600;
+			font-size: 24px;
+			margin: 0;
+			line-height: 1.2;
+			color: #0a0a0a;
+		}
+
+		> h3 + p {
+			font-weight: 400;
+			font-size: 16px;
+			color: #737373;
+			margin: 0;
+			line-height: 1.5;
+			margin-bottom: 1rem;
+		}
+
+		.siteleads-analytics__date-range {
+			width: 400px;
+			margin-bottom: 1rem;
+		}
+
+		.siteleads-analytics__widget-performance {
+			margin: 4rem 0;
+		}
+
+		.siteleads-analytics__widget-performance-filters {
+			display: flex;
+			flex-direction: row;
+			gap: 1rem;
+			margin: 1rem 0;
+
+			.siteleads-styled-select-control {
+				min-width: 250px;
+			}
+		}
+	}
+}

@@ -1,0 +1,22 @@
+.siteleads__debug-container {
+	.components-base-control {
+		height: 100%;
+		width: 100%;
+
+		.components-base-control__field {
+			height: 100%;
+
+			textarea {
+				height: 100%;
+			}
+		}
+	}
+
+	> * {
+		flex-basis: 100%;
+	}
+
+	hr.spacing {
+		margin-top: 50px;
+	}
+}

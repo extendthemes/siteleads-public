@@ -1,0 +1,80 @@
+import { withErrorBoundary } from '@siteleads/admin-pages/components/error-boundery';
+import { getAssetPath } from '@siteleads/utils';
+import { useState, useEffect } from '@wordpress/element';
+import { AgentsPlaceholderContent } from '@siteleads/admin-pages/pages/analytics-page/no-widgets-placeholder';
+import { __ } from '@wordpress/i18n';
+import { cn } from '@siteleads/shadcn-ui/lib/utils';
+
+const commonBgStyles = {
+	backgroundPosition: 'center',
+	backgroundSize: 'cover',
+	backgroundRepeat: 'no-repeat',
+};
+
+const NoAgentsPlaceholder = ({ className }) => {
+	const [loadedImages, setLoadedImages] = useState({});
+
+	const bgUrl = getAssetPath('images/backgrounds/bg-analytics.webp');
+	const imageRightUrl = getAssetPath(
+		'images/backgrounds/analytics-right.webp'
+	);
+
+	useEffect(() => {
+		const urls = [bgUrl, imageRightUrl];
+		urls.forEach((url) => {
+			new Promise((resolve) => {
+				const img = new Image();
+				img.src = url;
+				img.onload = () => {
+					setLoadedImages((prev) => ({ ...prev, [url]: true }));
+					resolve();
+				};
+			});
+		});
+	}, []);
+
+	return (
+		<div
+			className={cn(
+				'relative rounded-md overflow-hidden pt-[16%] pl-[14%]',
+				className
+			)}
+		>
+			<div
+				className={'absolute inset-0 z-0'}
+				style={{
+					backgroundImage: `url(${bgUrl})`,
+					backgroundPosition: 'center',
+					backgroundSize: 'cover',
+					backgroundRepeat: 'no-repeat',
+				}}
+			></div>
+
+			<div className={'relative flex'}>
+				<div className={'flex flex-col flex-1 max-w-[342px]'}>
+					<AgentsPlaceholderContent
+						align={'left'}
+						description={__(
+							'Get started by creating your first AI Assistant.',
+							'siteleads'
+						)}
+					/>
+				</div>
+				<div
+					className={
+						'flex-1 w-[345px] h-[410px] scale-0 transition-all duration-200 translate-y-[20%]'
+					}
+					style={{
+						backgroundImage: `url(${imageRightUrl})`,
+						...commonBgStyles,
+						backgroundSize: 'contain',
+						backgroundPosition: 'left top',
+						scale: loadedImages[imageRightUrl] ? '1' : '0',
+					}}
+				></div>
+			</div>
+		</div>
+	);
+};
+
+export default withErrorBoundary(NoAgentsPlaceholder);

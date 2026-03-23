@@ -1,0 +1,27 @@
+@layer utilities {
+	.no-ampm::-webkit-datetime-edit-ampm-field {
+		display: none;
+	}
+}
+
+:root {
+	--accent: #eeeeee !important;
+	--contrast: #2363eb;
+	--assistant: #2758e5;
+	--widget: #a041f7;
+
+	/*--default-font-family: 'Geist';*/
+}
+
+@theme inline {
+	--color-contrast: var(--contrast);
+	--color-assistant: var(--assistant);
+	--color-widget: var(--widget);
+}
+
+.w-fill {
+	width: 100%; /* Basic fallback */
+	width: -moz-available; /* Firefox */
+	width: -webkit-fill-available; /* Safari/Older Chrome */
+	width: stretch; /* Modern Standard (Chrome 138+, Edge) */
+}

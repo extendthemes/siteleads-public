@@ -2,18 +2,24 @@
 
 namespace SiteLeads\Core;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 class SvgFilter {
 	use Singleton;
 
 	protected function __construct() {
-		add_filter( 'wp_kses_allowed_html', array( $this, 'getSvgKsesAllowedElements' ) );
+		add_action( 'wp_kses_allowed_html', array( $this, 'getSvgKsesAllowedElements' ) );
 	}
 
-	public function getSvgKsesAllowedElements( $allowed_html = array() ) {
+
+	function getSvgKsesAllowedElements( $allowed_html = array() ) {
 			$svg_elements = array(
 				'svg'     =>
 					array(
 						'fill',
+						'stroke',
 						'xmlns',
 						'viewbox',
 						'id',
@@ -26,16 +32,19 @@ class SvgFilter {
 						'y',
 						'enable-background',
 						'xml:space',
+						'style',
 					),
 				'path'    =>
 					array(
 						'fill',
+						'stroke',
 						'd',
 						'id',
 						'class',
 						'data-name',
 						'fill-rule',
 						'clip-rule',
+						'style',
 					),
 				'g'       =>
 					array(
@@ -46,6 +55,7 @@ class SvgFilter {
 						'fill',
 						'fill-rule',
 						'transform',
+						'style',
 					),
 				'title'   =>
 					array(),
@@ -53,6 +63,8 @@ class SvgFilter {
 					array(
 						'id',
 						'points',
+						'stroke',
+						'style',
 					),
 				'rect'    =>
 					array(
@@ -64,21 +76,26 @@ class SvgFilter {
 						'height',
 						'transform',
 						'rx',
+						'style',
 					),
 				'circle'  =>
 					array(
 						'fill',
+						'stroke',
 						'cx',
 						'cy',
 						'r',
+						'style',
 					),
 				'ellipse' =>
 					array(
 						'fill',
+						'stroke',
 						'cx',
 						'cy',
 						'rx',
 						'ry',
+						'style',
 					),
 			);
 
@@ -95,4 +112,7 @@ class SvgFilter {
 			return $allowed_html;
 
 	}
+
+
+
 }

@@ -21,11 +21,16 @@ class ErrorBoundary extends React.Component {
 	}
 }
 
-export const withErrorBoundary = (Component) => (props) =>
-	(
+export const withErrorBoundary = (Component) => {
+	const WrappedComponent = React.forwardRef((props, ref) => (
 		<ErrorBoundary>
-			<Component {...props} />
+			<Component {...props} ref={ref} />
 		</ErrorBoundary>
-	);
+	));
+	WrappedComponent.displayName = `WithErrorBoundary(${
+		Component.displayName || Component.name || 'Component'
+	})`;
+	return WrappedComponent;
+};
 
 export default ErrorBoundary;

@@ -105,17 +105,7 @@ class DataHelper {
 	}
 
 	getData(path, defaultValue, options) {
-		// eslint-disable-next-line no-unused-vars
-		// const { fromRoot } = options;
 		const source = this.data;
-
-		//TODO add merge data;
-		// if (fromRoot) {
-		//     source = this.data;
-		// } else {
-		//     source = this.getMergedData();
-		// }
-
 		return _.get(source, path, defaultValue);
 	}
 	applyChanges(path, value, options) {

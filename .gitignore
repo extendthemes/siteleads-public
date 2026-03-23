@@ -3,3 +3,6 @@ node_modules
 build
 .env
 check.log
+wp-review-notes.txt
+wp-review.txt
+/bin/shadcn-wrap-custom-vars.js

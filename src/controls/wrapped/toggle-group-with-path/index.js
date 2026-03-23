@@ -1,5 +1,5 @@
 import { ToggleGroup } from '../../toggle-group';
-import { withColibriPath } from '@site-leads/core';
+import { withColibriPath } from '@siteleads/core';
 
 const ToggleGroupWithPath = withColibriPath(ToggleGroup);
 export { ToggleGroupWithPath };

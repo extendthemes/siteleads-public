@@ -1,10 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
-<project basedir="." default="start">
+<project xmlns:if="ant:if" basedir="." default="start">
+
+
+	<!-- MACROS -->
+	<taskdef resource="net/sf/antcontrib/antlib.xml" />
+	<macrodef name="quite_file_replace">
+		<attribute name="file" />
+		<attribute name="token" />
+		<attribute name="value" />
+		<sequential>
+			<if>
+				<available file="@{file}" />
+				<then>
+					<replace file="@{file}" token="@{token}" value="@{value}" />
+				</then>
+				<else>
+					<echo>Nothing to replace.File @{file} does not exists</echo>
+				</else>
+			</if>
+		</sequential>
+	</macrodef>
+
 	<property description="System environment variables" environment="env" />
-    <property name="source_dir" value="${basedir}"/>
-    <property name="build_dir" value="${basedir}/../build"/>
-    <property name="zip_dir" value="${basedir}/../zip"/>
-    <property name="compose_dir" value="${basedir}/../compose"/>
+	<property name="source_dir" value="${basedir}" />
+	<property name="build_dir" value="${basedir}/../build" />
+	<property name="zip_dir" value="${basedir}/../zip" />
+	<property name="compose_dir" value="${basedir}/../compose" />
 
 	<!-- determine plugin version number -->
 	<condition property="version" value="${env.VERSION}" else="${env.VERSION_BASE}">
@@ -22,6 +43,14 @@
 			<equals arg1="${env.FREE}" arg2="true" />
 		</not>
 	</condition>
+
+	<property name="plugin_folder_name" value="siteleads${domain-suffix}">
+	</property>
+
+	<property name="plugin-entry-file" value="siteleads${domain-suffix}.php">
+	</property>
+
+
 	<condition property="name-suffix" value=" PRO" else="">
 		<not>
 			<equals arg1="${env.FREE}" arg2="true" />
@@ -29,8 +58,6 @@
 	</condition>
 
 
-	<property name="plugin_folder_name" value="siteleads${domain-suffix}">
-	</property>
 	<property name="plugin-name" value="SiteLeads${name-suffix}">
 	</property>
 
@@ -69,8 +96,10 @@
 		<exec executable="/bin/bash" failonerror="true">
 			<arg value="${source_dir}/build.sh" />
 			<arg value="${build_dir}" />
+			<arg value="--free" if:true="${env.FREE}" />
 		</exec>
-		<exec executable="composer" failonerror="true">
+		<exec executable="php8.2" failonerror="true">
+			<arg value="/usr/local/bin/composer2" />
 			<arg value="install" />
 			<arg value="--verbose" />
 			<arg value="--optimize-autoloader" />
@@ -79,7 +108,8 @@
 		</exec>
 
 		<!-- RUN composer install again with no-dev flag to remove the dev dependecies -->
-		<exec executable="composer" failonerror="true">
+		<exec executable="php8.2" failonerror="true">
+			<arg value="/usr/local/bin/composer2" />
 			<arg value="install" />
 			<arg value="--no-dev" />
 			<arg value="--verbose" />
@@ -89,14 +119,16 @@
 		</exec>
 	</target>
 	<target description="Set Version" name="set_version">
-		<replace file="${build_dir}/plugin.php" token="@@plugin-name@@" value="${plugin-name}" />
-		<replace file="${build_dir}/plugin.php" token="@@buildversion@@" value="${build_version}" />
-		<replace file="${build_dir}/plugin.php" token="@@buildnumber@@" value="${env.BUILD_NUMBER}" />
+		<replace file="${build_dir}/siteleads.php" token="@@plugin-name@@" value="${plugin-name}" />
+		<replace file="${build_dir}/siteleads.php" token="@@buildversion@@" value="${build_version}" />
+		<replace file="${build_dir}/siteleads.php" token="@@buildnumber@@"
+			value="${env.BUILD_NUMBER}" />
 		<replace file="${build_dir}/readme.txt" token="@@buildversion@@" value="${build_version}" />
 	</target>
 	<target description="Fix new line" name="fix">
 		<echo message="Change new lines to unix style" />
-		<fixcrlf srcdir="${compose_dir}" includes="**/*.php **/*.css **/*.js  **/README*" eol="unix" eof="asis" />
+		<fixcrlf srcdir="${compose_dir}" includes="**/*.php **/*.css **/*.js  **/README*" eol="unix"
+			eof="asis" />
 	</target>
 	<target description="Compose Artifact" name="compose" depends="compile,set_version">
 		<copy verbose="true" todir="${compose_dir}/${plugin_folder_name}${plugin_folder_suffix}">
@@ -134,15 +166,29 @@
 				<exclude name="**\*tsconfig.json" />
 				<exclude name="**\*webpack.config.js" />
 
-
+				<exclude name="**\*.sh" />
+				<exclude name="**/.github/**" />
+				<exclude name="**/.github" />
+				<exclude name="**\.*" />
 				<exclude name="**\*components.json" />
 				<exclude name="**\*postcss.config.js" />
 				<exclude name="**\*tailwind.config.js" />
+
+				<exclude name="pro\**" if:true="${env.FREE}" />
 			</fileset>
 		</copy>
+
+
+		<condition property="should_rename_php" value="true">
+			<not>
+				<equals arg1="${env.FREE}" arg2="true" />
+			</not>
+		</condition>
+
 	</target>
 	<target description="start build" name="start" depends="compose,fix">
-		<zip destfile="${zip_dir}/${plugin_folder_name}-v${build_version}-build${env.BUILD_NUMBER}.zip">
+		<zip
+			destfile="${zip_dir}/${plugin_folder_name}-v${build_version}-build${env.BUILD_NUMBER}.zip">
 			<zipfileset dir="${compose_dir}">
 				<include name="${plugin_folder_name}/**/**" />
 			</zipfileset>

@@ -1,5 +1,5 @@
 import { ToggleControl } from '../../toggle-control';
-import { withColibriPath } from '@site-leads/core';
+import { withColibriPath } from '@siteleads/core';
 
 const ToggleControlWithPath = withColibriPath(ToggleControl);
 export { ToggleControlWithPath };

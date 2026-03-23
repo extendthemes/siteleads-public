@@ -1,40 +1,41 @@
 import { useEffect, useState } from '@wordpress/element';
+import { __ } from '@wordpress/i18n';
 
 const defaultSelectOptions = [
 	{
-		label: 'Homepage',
+		label: __('Homepage', 'siteleads'),
 		value: 'homepage',
 	},
 	{
-		label: 'Link that contain',
+		label: __('Link that contain', 'siteleads'),
 		value: 'linkContain',
 	},
 	{
-		label: 'A specific link',
+		label: __('A specific link', 'siteleads'),
 		value: 'specificLink',
 	},
 	{
-		label: 'Links starting with',
+		label: __('Links starting with', 'siteleads'),
 		value: 'linksStartWith',
 	},
 	{
-		label: 'Links ending with',
+		label: __('Links ending with', 'siteleads'),
 		value: 'linksEndWith',
 	},
 	{
-		label: 'Wordpress Pages',
+		label: __('Wordpress Pages', 'siteleads'),
 		value: 'wp_pages',
 	},
 	{
-		label: 'Wordpress Posts',
+		label: __('Wordpress Posts', 'siteleads'),
 		value: 'wp_posts',
 	},
 	{
-		label: 'Wordpress Categories',
+		label: __('Wordpress Categories', 'siteleads'),
 		value: 'wp_categories',
 	},
 	{
-		label: 'Wordpress Tags',
+		label: __('Wordpress Tags', 'siteleads'),
 		value: 'wp_tags',
 	},
 ];
@@ -80,7 +81,7 @@ const SelectWithTabs = ({
 	const selectedText =
 		activeRules.length > 0
 			? activeRules.map((rule) => rule.label).join(', ')
-			: 'Select rule';
+			: __('Select rule', 'siteleads');
 
 	useEffect(() => {
 		onChangeTab(activeTab, {
@@ -176,7 +177,7 @@ const SelectWithTabs = ({
 						onClick={() => handleTabClick(TAB_OPTIONS.SHOW_ON)}
 						id="show-on-tab"
 					>
-						Show on
+						{__('Show on', 'siteleads')}
 					</button>
 					<button
 						className={`siteleads-tab-button ${
@@ -187,7 +188,7 @@ const SelectWithTabs = ({
 						onClick={() => handleTabClick(TAB_OPTIONS.DONT_SHOW_ON)}
 						id="dont-show-on-tab"
 					>
-						Don't show on
+						{__("Don't show on", 'siteleads')}
 					</button>
 				</div>
 

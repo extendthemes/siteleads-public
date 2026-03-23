@@ -1,278 +1,174 @@
 @import "./variables";
-@import "./global";
-@import "~@site-leads/controls/_style.scss";
+@import "~@siteleads/controls/_style.scss";
+@import "~@siteleads/base-styles/widget-icon-style.scss";
 @import "../components/style";
-@import "../pages/style";
-
-html,
-body {
+@import "../../admin-pages/pages/dashboard/inner-pages/0-welcome/welcome";
+#siteleads-page {
 	font-size: 16px;
+	--siteleads-admin-min-fh: calc(
+		100vh - var(--wp-admin--admin-bar--height, 32px)
+	);
+	span.siteleads-widget-svg-wrapper {
+		--sl-base-fab-size: 40px;
+	}
+
+	@include widget-icon-style();
 }
 
-.siteleads-wp-admin-page.toplevel_page_siteleads {
-	@include globalStyle();
-
+.siteleads-wp-admin-page {
 	#wpbody-content {
 		display: flex;
 		flex-direction: column;
 		min-height: calc(100vh - 35px);
 		padding-bottom: 50px;
+
+		> .notice {
+			display: none !important;
+		}
 	}
 
 	#siteleads-page {
-		margin-left: -20px;
 		display: flex;
 		flex-grow: 1;
+		margin-left: -20px;
+		margin-right: 0;
 	}
+}
 
-	.siteleads-dashboard-page {
-		display: flex;
-		flex-direction: column;
-		width: 100%;
+// Shadcn popover + Media Upload
+[data-radix-popper-content-wrapper]:has(.sl-popover-full-screen) {
+	display: grid;
+	place-items: center;
+	transform: none !important;
+	width: 100dvw;
+	height: 100dvh;
+	background-color: rgba(0, 0, 0, 0.6);
+	// user-select: none;
+	z-index: 99999 !important;
+	padding: 40px;
+	max-height: 100dvh;
+	overflow: auto;
+}
 
-		box-sizing: border-box;
-		* {
-			box-sizing: border-box;
-		}
+.rdp-dropdown_root:has(select:focus) {
+	box-shadow: none;
+}
 
-		&__banner {
-			background: #f0f0f1;
-			width: 100%;
-			display: flex;
-			align-items: center;
-			justify-content: center;
-			//padding: 50px 0;
-			position: sticky;
-			top: 50px;
-			z-index: 200;
-
-			&__inner {
-				display: flex;
-				align-items: center;
-				justify-content: space-between;
-				width: 100%;
-				position: relative;
-				max-width: var(--siteleads-container-width);
-			}
-
-			button {
-				position: absolute;
-				right: 0;
-				top: 50%;
-				transform: translateY(-50%);
-			}
-		}
-
-		&__content {
-			position: relative;
-			width: 100%;
-			height: 100%;
-			max-width: var(--ks-container-width);
-		}
-
-		.table-placeholder {
-			width: 100%;
-			text-align: center;
-			padding: 10px;
-		}
-
-		.swatch-terms {
-			.swatch-term {
-				border: 1px solid #ebebeb;
-				border-radius: 5px;
-				margin: 0 5px 5px 0;
-				padding: 2px 5px;
-			}
-		}
+.siteleads-pro-feature {
+	> * {
+		pointer-events: none;
 	}
+}
 
-	.siteleads-logo {
+input:focus:not(.extra-1) {
+	border-color: var(--ring);
+	box-shadow: 0 0 0 1px var(--ring);
+}
+
+.siteleads-greeting-templates-modal {
+	.components-modal__content {
 		padding: 0;
-		font-size: 35px;
-		font-weight: 400;
-		margin: 0;
-		line-height: 1.3;
-		display: flex;
-		justify-content: flex-start;
-		align-items: center;
-
-		svg {
-			width: 100%;
-			max-height: 34px;
-
-			.cls-1 {
-				fill: #171927;
-			}
-
-			.cls-2 {
-				fill: #5246f1;
-			}
-		}
+		margin-top: 56px;
+		overflow-y: scroll;
+		height: calc(70vh - 72px);
 	}
 
-	.siteleads-notice-holder {
-		position: fixed;
-		z-index: 101;
-		top: 32px;
-		right: 30px;
-		padding-top: 15px;
-
-		.siteleads-notice {
-			margin: 0 0 15px 15px;
-			width: auto;
-			display: flex;
-			flex-direction: column;
-			max-width: 100%;
-			flex-grow: 1;
-			border-radius: 3px;
-			border-left-width: 10px;
-			padding: 11px 15px 11px 65px;
-
-			h3 {
-				font-size: 14px;
-				font-weight: 500;
-				font-style: normal;
-				letter-spacing: 0px;
-				text-align: left;
-				margin-bottom: 0;
-			}
-
-			p {
-				color: #1d2327;
-				font-size: 13px;
-				font-weight: 400;
-				font-style: normal;
-				letter-spacing: 0px;
-				text-align: left;
-				margin: 0;
-				padding: 0;
-			}
-
-			&.is-dismissible {
-				padding-right: 65px;
-			}
-
-			$statuses: ("default", "info", "success", "error", "warning");
-
-			@each $status in $statuses {
-				&.notice-#{$status} {
-					border-color: var(--ks-#{$status}-alert-color);
-					background-color: var(
-						--ks-#{$status}-alert-color-lighten-30
-					);
-
-					h3 {
-						color: var(--ks-#{$status}-alert-color);
-					}
-
-					.left-icon {
-						color: var(--ks-#{$status}-alert-color);
-					}
-
-					.components-button {
-						&.has-icon {
-							svg {
-								fill: var(--ks-#{$status}-alert-color);
-							}
-
-							&:hover {
-								svg {
-									fill: var(
-										--ks-#{$status}-alert-color-darken-20
-									);
-								}
-							}
-						}
-					}
-				}
-			}
-
-			.left-icon {
-				position: absolute;
-				top: 50%;
-				transform: translateY(-50%);
-				width: 65px;
-				left: 0;
-			}
-
-			.components-button {
-				padding: 0;
-
-				&.has-icon {
-					width: 50px;
-					position: absolute;
-					top: 50%;
-					right: 0;
-					transform: translateY(-50%);
-
-					svg {
-						width: 16px;
-						height: 16px;
-					}
-				}
-			}
-		}
+	.components-modal__header {
+		border-bottom: none;
+		height: 56px;
 	}
 
-	.siteleads-feature-content-header {
-		background: var(--ks-light-color);
-		//position: sticky;
-		//top: 40px;
-		display: flex;
-		justify-content: space-between;
-		align-items: center;
-		padding: 25px 30px 25px;
-		z-index: 100;
-		margin-bottom: 40px;
+	.has-scrolled-content .siteleads-greeting-templates-modal-header {
+		border-bottom: 1px solid var(--secondary);
+	}
+}
+
+.siteleads-dialog-container {
+	position: fixed;
+	top: 0;
+	left: 0;
+	z-index: 100000;
+}
+.sl-dialog-delete-chatbot {
+	.components-modal__content {
+		padding: 0;
+	}
+
+	.components-modal__header {
+		padding: 20px 20px 0px 20px;
+	}
+}
+
+.sl-channel-snapchat:not(.sl-is-active) path {
+	stroke: #a5a9b0 !important;
+}
+
+[data-radix-popper-content-wrapper] {
+	z-index: 100000 !important;
+}
+
+body:has(.siteleads-hide-wp-footer) div#wpfooter {
+	display: none;
+}
+
+.siteleads-admin-min-fh {
+	min-height: var(--siteleads-admin-min-fh, 0);
+}
+
+body.siteleads-browser-unsupported {
+	div#footer {
+		display: none;
+	}
+
+	.siteleads-root {
+		position: relative;
+	}
+}
+
+.siteleads-browser-unsupported-screen {
+	position: absolute;
+	background: #fff;
+	width: calc(100% + 20px);
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	height: 100%;
+
+	* {
+		color: #6f6f6f;
+	}
+	padding: 0px 40px;
+}
+
+.siteleads-browser-unsupported-icon {
+	margin-bottom: 0em;
+}
+
+.siteleads-browser-unsupported-texts {
+	text-align: center;
+	margin-bottom: 0em;
+}
+
+.siteleads-browser-unsupported-title {
+	font-size: 2em;
+	margin-bottom: 0em;
+}
+
+.siteleads-browser-unsupported-tip {
+	display: block;
+	margin-top: 0em;
+	font-size: 0.9em;
+	opacity: 0.8;
+
+	kbd {
+		display: inline-block;
+		padding: 2px 6px;
+		font-family: inherit;
+		font-size: 0.9em;
+		border: 1px solid #ccc;
 		border-radius: 4px;
-		min-height: 120px;
-
-		h2 {
-			margin-bottom: 0;
-		}
-	}
-
-	.kubio-feature-content {
-		.siteleads_container {
-			margin-inline: auto;
-		}
-	}
-
-	.siteleads-header-buttons-container {
-		display: flex;
-		align-items: center;
-		gap: 1rem;
-
-		&__steps-navigation {
-			display: flex;
-			align-items: center;
-			gap: 1rem;
-			margin-right: 10px;
-
-			a {
-				display: grid;
-				place-content: center;
-				padding: 5px;
-				border: 1px solid rgb(239, 243, 245);
-				border-radius: 2px;
-				background-color: rgb(245, 246, 248);
-				text-decoration: none;
-				height: 38px;
-				width: 38px;
-
-				&[disabled] {
-					opacity: 0.5;
-					pointer-events: none;
-				}
-			}
-		}
-	}
-
-	.components-base-control__label {
-		font-weight: 500;
-		color: #333333;
-		margin-bottom: 0.5rem;
-		font-size: 14px;
-		text-transform: none;
+		background: #f5f5f5;
+		box-shadow: 0 1px 0 #bbb;
 	}
 }

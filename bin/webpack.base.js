@@ -1,10 +1,12 @@
 const fs = require('fs');
+const path = require('path');
 const prettier = require('prettier/standalone');
 const prettierPHPPlugin = require('@prettier/plugin-php/standalone');
 const json2php = require('json2php');
 const { isString, get, camelCase } = require('lodash');
 const RemoveEmptyScriptsPlugin = require('webpack-remove-empty-scripts');
 const TsconfigPathsPlugin = require('tsconfig-paths-webpack-plugin');
+const projectEnv = require('./env');
 
 const defaultConfig = require('@wordpress/scripts/config/webpack.config');
 const convertJSONtoPHPArray = async (json) => {
@@ -89,6 +91,28 @@ module.exports = (defaultEntries) => {
 					},
 				},
 			],
+
+			module: {
+				...(defaultConfig?.module || {}),
+				rules: [
+					...(defaultConfig?.module?.rules || []),
+					{
+						test: /\.(js|jsx|ts|tsx|css|scss)$/,
+						exclude: /node_modules/,
+						use: [
+							{
+								loader: path.resolve(
+									__dirname,
+									'./webpack-conditional-loader.js'
+								),
+								options: {
+									...projectEnv,
+								},
+							},
+						],
+					},
+				],
+			},
 
 			resolve: {
 				...defaultConfig.resolve,

@@ -1,0 +1,23 @@
+:root {
+	--sl-welcome-font-size-base: clamp(10px, 0.9vw, 16px);
+}
+
+.sl-welcome-motto {
+	margin: 0;
+	font-size: var(--sl-welcome-font-size-base);
+	text-align: center;
+	line-height: 1;
+}
+.sl-welcome-title {
+	font-size: calc(3.25 * var(--sl-welcome-font-size-base));
+	font-weight: 200;
+	margin-top: 0;
+	margin-bottom: 0.35em;
+	line-height: 150%;
+	text-align: center;
+}
+
+.sl-welcome-subtitle {
+	font-size: var(--sl-welcome-font-size-base);
+	margin: 0;
+}

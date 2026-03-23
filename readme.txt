@@ -1,54 +1,77 @@
 === SiteLeads ===
 
 Contributors: ExtendThemes
-Tags: leads, phone, email, whatsapp, conversion
-Requires at least: 6.4
-Tested up to: 6.8
+Tags: call button, chat button, ai chatbot, whatsapp, facebook messenger
+Requires at least: 6.8
+Tested up to: 7.0
 Requires PHP: 7.4
 Stable tag: @@buildversion@@
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.en.html
 
-Generate more leads with customizable floating contact buttons for phone, email, and WhatsApp communication.
+Capture more leads automatically with a multi-channel contact widget and a free AI assistant that works 24/7.
 
 == Description ==
 
-SiteLeads is a powerful WordPress plugin designed to help website owners increase their conversion rates by providing visitors with easy ways to contact them. The plugin adds floating contact buttons that remain visible as users scroll through your site.
+Your website already gets traffic. **SiteLeads** makes sure more of that traffic turns into reachable leads.
 
-**Key Features:**
+Most contact plugins add buttons to your site. SiteLeads goes further: it combines every channel your customers already use — WhatsApp, phone, email, Messenger, Telegram, Instagram — with an optional **AI Assistant** that starts conversations, qualifies visitors, and collects their contact information automatically. Even while you sleep.
 
-* **Multiple Contact Methods** - Add phone, email, and WhatsApp contact options
-* **Floating/Sticky Design** - Buttons stay visible while users browse your site
-* **Mobile Responsive** - Optimized for all device sizes
-* **Customizable Appearance** - Control colors, positions, and styling
-* **Easy Setup** - Simple configuration through WordPress admin
-* **Lightweight** - Minimal impact on site performance
+**Built for small businesses who can't afford to miss a lead.**
 
-**Perfect for:**
+= Two Ways to Collect Leads =
 
-* Business websites
-* Service providers
-* E-commerce stores
-* Landing pages
-* Local businesses
-* Any site wanting to increase lead generation
+SiteLeads gives you two lead capture methods — use one or both:
 
-The plugin helps bridge the gap between website visitors and business owners by making it incredibly easy for potential customers to get in touch.
+* **Contact Widget:** Add your live contact channels (WhatsApp, phone, email, Messenger, Telegram, Instagram, SMS, and more) as a floating widget.
+* **AI Assistant (free and optional):** Add a free AI Assistant to your widget. It greets visitors, answers questions based on your website content, and collects leads automatically.
+
+= External Services =
+
+This plugin acts as a connector to the **SiteLeads Cloud Platform**. To use the AI Assistant and lead management features, a SiteLeads account is required.
+
+**SiteLeads Cloud (https://cloud.siteleads.ai)**
+The plugin connects to cloud.siteleads.ai to enable AI Assistant functionality, manage knowledge bases (website crawling and document processing), and store captured leads.
+* [Privacy Policy](https://siteleads.ai/privacy)
+* [Terms of Service](https://siteleads.ai/terms-conditions/)
+
+*Note: These connections are only active if you choose to enable the AI Assistant and create a SiteLeads account. The basic contact widget operates independently.*
 
 == Installation ==
 
-1. Go to WP Admin -> Plugins -> Add New -> Upload plugin and select the plugin ZIP file.
-2. Activate the plugin through the 'Plugins' menu in WordPress
-3. Go to the SiteLeads settings page in your WordPress admin
-4. Configure your contact information and customize the appearance
-5. Save your settings and view your site to see the floating contact buttons
+1. Upload the `siteleads` folder to the `/wp-content/plugins/` directory, or install directly via WordPress.
+2. Activate the plugin.
+3. Connect the plugin to your account on **cloud.siteleads.ai** to start training your AI Assistant.
+
+== Frequently Asked Questions ==
+
+= Do I need a SiteLeads account? =
+A free account on **cloud.siteleads.ai** is required to use the AI Assistant, manage your knowledge base, and access the leads dashboard. The basic contact widget does not require an account.
+
+= Where are my leads stored? =
+Captured leads are stored securely in your SiteLeads account and can be viewed directly in your WordPress dashboard.
+
+= How does the AI Assistant learn? =
+The AI Assistant reads the pages  of your website and learns from their contents. It can also learn from documents that you upload (PDF, DOCX).
 
 
 == Source Files ==
 
 📂 [GitHub Repository](https://github.com/extendthemes/siteleads-public)
 
+
+==  Screenshots ==
+1. Visual Customization Channel Bar
+2. Targeting & Display Settings
+3. AI Assistant Settings
+4. Channels Tab - Chat View Mobile
+5. Channels Tab - Simple View
+6. Channels Tab - Chat View
+
 == Changelog ==
+
+= 1.1.0 =
+Added AI Assistant
 
 = 1.0.0 =
 Initial release of SiteLeads plugin.

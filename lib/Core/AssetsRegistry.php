@@ -2,7 +2,11 @@
 
 namespace SiteLeads\Core;
 
+use SiteLeads\Utils;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 class AssetsRegistry {
 	use Singleton;
@@ -22,7 +26,7 @@ class AssetsRegistry {
 		$assets = array_map( array( $this, 'getAssetData' ), $assets_manifest );
 
 		$this->registerScripts( $assets );
-		$this->registerStyles( $assets );
+		$this->registerStytles( $assets );
 	}
 
 
@@ -71,19 +75,6 @@ class AssetsRegistry {
 				wp_enqueue_script( $name );
 			}
 		);
-	}
-
-	/**
-	 * Wrapper over wp_add_inline_script to use the entry name
-	 *
-	 * @param  string $name
-	 * @param  string $script
-	 * @param  string $position
-	 * @return void
-	 */
-	public static function addInlineScript( $name, $script, $position = 'after' ) {
-		$name = static::getAssetHandle( $name );
-		wp_add_inline_script( $name, $script, $position );
 	}
 
 	private function getAssetData( $asset ) {
@@ -152,6 +143,19 @@ class AssetsRegistry {
 					);
 					break;
 
+				case 'frontend/widgets':
+					$extra_dependencies = array();
+
+					if ( Utils::getLivePreviewedWidgetId() ) {
+						$extra_dependencies[] = 'wp-url';
+					}
+
+					$dependencies = array_merge(
+						$dependencies,
+						$extra_dependencies
+					);
+					break;
+
 			}
 
 			\wp_register_script( $item['handle'], $item[ $key ]['url'], $dependencies, $item[ $key ]['version'], true );
@@ -160,7 +164,7 @@ class AssetsRegistry {
 
 	}
 
-	private function registerStyles( $items ) {
+	private function registerStytles( $items ) {
 
 		$key = 'css';
 		foreach ( $items as $item ) {

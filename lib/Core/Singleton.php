@@ -20,7 +20,7 @@ trait Singleton {
 	/**
 	 * Load singleton
 	 *
-	 * @return static
+	 * @return self
 	 */
 	public static function load() {
 		return static::getInstance();

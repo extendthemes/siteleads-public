@@ -1,0 +1,24 @@
+.siteleads-upgrade-modal-overlay:not(#undefined) {
+	z-index: 100000000;
+
+	.components-modal__header {
+		padding: 10px;
+		height: auto;
+		position: relative;
+		margin: 0px -32px;
+		width: calc(100% + 64px);
+	}
+
+	.components-modal__content {
+		padding: 0px 32px 10px 32px;
+		margin-top: 0;
+	}
+}
+
+#siteleads-page {
+	&:has(.siteleads-pro-feature-modal-backdrop) {
+		.siteleads-inner-header {
+			top: 0;
+		}
+	}
+}

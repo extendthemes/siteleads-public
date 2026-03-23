@@ -33,7 +33,7 @@
 		"noImplicitAny": false,
 		"strictNullChecks": false,
 		"paths": {
-			"@site-leads/*": ["./src/*"]
+			"@siteleads/*": ["./src/*"]
 		}
 	},
 	"include": ["src/**/*.js", "src/**/*.json"],

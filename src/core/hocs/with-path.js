@@ -33,14 +33,6 @@ const withColibriPath = createHigherOrderComponent(
 			? customDataHelper
 			: currentDataHelper;
 
-		// const dataHelperDefaultOptions = useDataHelperDefaultOptionsContext();
-		// const { defaultOptions: inheritedOptions } = dataHelperDefaultOptions;
-		//
-		// if (media === 'current') {
-		//     media = inheritedOptions.media;
-		// }
-		const attributeConfig = null;
-
 		let styledComponentOptions = styledComponent;
 		let styledComponentComponent = styledComponent;
 		if (undefined !== styledComponent) {
@@ -48,20 +40,6 @@ const withColibriPath = createHigherOrderComponent(
 			styledComponentComponent = styledComponentOptions[0];
 		}
 
-		// const options = defaults(
-		//     {
-		//         styledComponent: styledComponentOptions,
-		//         local,
-		//         media,
-		//         state,
-		//         mergeData,
-		//         mergeArrays,
-		//         castType: null,
-		//         attributeConfig,
-		//         onChange: ownProps?.onChange,
-		//     },
-		//     inheritedOptions
-		// );
 		const options = {
 			styledComponent: styledComponentOptions,
 			media,
@@ -72,7 +50,7 @@ const withColibriPath = createHigherOrderComponent(
 			onChange: ownProps?.onChange,
 		};
 
-		const { value, onChange } = useDataHelperPath(
+		const { value, onChange, onReset } = useDataHelperPath(
 			dataHelper,
 			type,
 			path,
@@ -85,6 +63,7 @@ const withColibriPath = createHigherOrderComponent(
 				styledComponent={styledComponentComponent}
 				value={value}
 				onChange={onChange}
+				onReset={onReset}
 				{...rest}
 			/>
 		);

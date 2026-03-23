@@ -692,6 +692,24 @@ Public License instead of this License.  But first, please read
 
 The exceptions to this license are as follows:
 
+*   @dnd-kit/core
+    Licensed under the MIT license (https://opensource.org/licenses/MIT)
+
+*   @dnd-kit/sortable
+    Licensed under the MIT license (https://opensource.org/licenses/MIT)
+
+*   @radix-ui/react-accordion
+    Licensed under the MIT license (https://opensource.org/licenses/MIT)
+
+*   @radix-ui/react-checkbox
+    Licensed under the MIT license (https://opensource.org/licenses/MIT)
+
+*   @radix-ui/react-dialog
+    Licensed under the MIT license (https://opensource.org/licenses/MIT)
+
+*   @radix-ui/react-dropdown-menu
+    Licensed under the MIT license (https://opensource.org/licenses/MIT)
+
 *   @radix-ui/react-label
     Licensed under the MIT license (https://opensource.org/licenses/MIT)
 
@@ -701,13 +719,40 @@ The exceptions to this license are as follows:
 *   @radix-ui/react-progress
     Licensed under the MIT license (https://opensource.org/licenses/MIT)
 
+*   @radix-ui/react-radio-group
+    Licensed under the MIT license (https://opensource.org/licenses/MIT)
+
 *   @radix-ui/react-select
+    Licensed under the MIT license (https://opensource.org/licenses/MIT)
+
+*   @radix-ui/react-separator
     Licensed under the MIT license (https://opensource.org/licenses/MIT)
 
 *   @radix-ui/react-slot
     Licensed under the MIT license (https://opensource.org/licenses/MIT)
 
+*   @radix-ui/react-switch
+    Licensed under the MIT license (https://opensource.org/licenses/MIT)
+
+*   @radix-ui/react-tabs
+    Licensed under the MIT license (https://opensource.org/licenses/MIT)
+
+*   @radix-ui/react-toggle
+    Licensed under the MIT license (https://opensource.org/licenses/MIT)
+
+*   @radix-ui/react-toggle-group
+    Licensed under the MIT license (https://opensource.org/licenses/MIT)
+
+*   @radix-ui/react-tooltip
+    Licensed under the MIT license (https://opensource.org/licenses/MIT)
+
 *   @tailwindcss/postcss
+    Licensed under the MIT license (https://opensource.org/licenses/MIT)
+
+*   @tanstack/react-virtual
+    Licensed under the MIT license (https://opensource.org/licenses/MIT)
+
+*   basiclightbox
     Licensed under the MIT license (https://opensource.org/licenses/MIT)
 
 *   class-variance-authority
@@ -716,7 +761,13 @@ The exceptions to this license are as follows:
 *   clsx
     Licensed under the MIT license (https://opensource.org/licenses/MIT)
 
+*   cmdk
+    Licensed under the MIT license (https://opensource.org/licenses/MIT)
+
 *   date-fns
+    Licensed under the MIT license (https://opensource.org/licenses/MIT)
+
+*   deep-object-diff
     Licensed under the MIT license (https://opensource.org/licenses/MIT)
 
 *   embla-carousel-react
@@ -727,6 +778,9 @@ The exceptions to this license are as follows:
 
 *   lucide-react
     Licensed under the ISC license (https://opensource.org/licenses/ISC)
+
+*   next-themes
+    Licensed under the MIT license (https://opensource.org/licenses/MIT)
 
 *   react-bootstrap
     Licensed under the MIT license (https://opensource.org/licenses/MIT)
@@ -752,5 +806,16 @@ The exceptions to this license are as follows:
 *   shortid
     Licensed under the MIT license (https://opensource.org/licenses/MIT)
 
+*   sonner
+    Licensed under the MIT license (https://opensource.org/licenses/MIT)
+
 *   tailwind-merge
     Licensed under the MIT license (https://opensource.org/licenses/MIT)
+
+*   tsconfig-paths-webpack-plugin
+    Licensed under the MIT license (https://opensource.org/licenses/MIT)
+
+*   Icons under assets/icons/channels-icons folder
+    Licensed under CC 4.0 ( https://creativecommons.org/licenses/by/4.0/ )
+    Author: https://fontawesome.com/
+

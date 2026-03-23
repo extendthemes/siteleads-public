@@ -1,0 +1,29 @@
+import { __ } from '@wordpress/i18n';
+import ChannelControl from '@siteleads/admin-pages/pages/settings-page/components/channel-control';
+import ChannelIcon from '@siteleads/admin-pages/pages/settings-page/components/channel-icon';
+import { useDataHelper } from '@siteleads/core';
+import { InputControlWithPath } from '@siteleads/controls';
+
+export default function DiscordChannel({ name, toggleChannel }) {
+	const { dataHelper } = useDataHelper();
+	const channels = dataHelper.getProp('channels');
+
+	return (
+		<ChannelControl
+			name={name}
+			label={__('Discord', 'siteleads')}
+			enabled={channels?.snapchat?.enabled}
+			onToggle={toggleChannel}
+		>
+			<div className="siteleads_channel_row">
+				<ChannelIcon name={'discord'} />
+				<InputControlWithPath
+					__next40pxDefaultSize
+					path="channels.discord.inviteCode"
+					type="props"
+					placeholder={'Enter invite code'}
+				/>
+			</div>
+		</ChannelControl>
+	);
+}

@@ -1,0 +1,69 @@
+.siteleads-root {
+	.siteleads-widget {
+		&.--sl-simple-view {
+			--sl-contact-size: 40px;
+
+			.siteleads-chatbot-container__wrapper {
+				overflow: hidden;
+				border-radius: 10px;
+				bottom: var(--sl-terms-of-use-container-height);
+				translate: 0;
+				right: 0;
+			}
+
+			/*This should be general style*/
+			.siteleads-chatbot-container__terms-of-use {
+				//translate: -10px var(--sl-base-fab-size);
+				translate: 0;
+				right: 0;
+			}
+
+			&:has(.siteleads-contact-launcher[data-is-open="true"]):has(
+					.siteleads-button
+				) {
+				.siteleads-channel__wrapper {
+					animation-duration: 200ms;
+					translate: 0 !important;
+					opacity: 0 !important;
+				}
+
+				.siteleads-channel__label {
+					display: none !important;
+				}
+			}
+
+			&:has(.siteleads-contact-launcher[data-is-open="true"]) {
+				.siteleads-channel__label {
+					display: none !important;
+				}
+			}
+		}
+	}
+}
+
+// Left or right positioning
+.siteleads-root.--siteleads-root-alignment-left {
+	.siteleads-widget.--sl-simple-view {
+		.siteleads-chatbot-container {
+			bottom: calc(var(--sl-full-fab-size) + var(--sl-fab-offset));
+			left: 0;
+			right: auto;
+			translate: 0;
+		}
+
+		.siteleads-chatbot-container__wrapper:not(.extra-1):not(.extra-2):not(
+				.extra-3
+			),
+		.siteleads-chatbot-container__terms-of-use:not(.extra-1) {
+			left: 0;
+			bottom: 0;
+			translate: 0;
+		}
+
+		.siteleads-chatbot-container__wrapper:not(.extra-1):not(.extra-2):not(
+				.extra-3
+			) {
+			bottom: var(--sl-terms-of-use-container-height);
+		}
+	}
+}

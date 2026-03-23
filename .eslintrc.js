@@ -21,13 +21,13 @@ const lint = {
 	},
 
 	rules: {
-		//This is added to ignore errors with site-leads not found. Could not find a way for eslint to recognize the webpack aliases.
+		//This is added to ignore errors with siteleads not found. Could not find a way for eslint to recognize the webpack aliases.
 		//It still crashes when running the script so it's ok to hide these errors as a workaround or now. Maybe investigate later
 		//a better solution
 		'import/no-unresolved': [
 			'error',
 			{
-				ignore: ['@site-leads'],
+				ignore: ['@siteleads'],
 			},
 		],
 		'unused-imports/no-unused-imports': 'error',
@@ -53,12 +53,12 @@ const lint = {
 				message:
 					'Path access on WordPress dependencies is not allowed.',
 			},
-			{
-				selector:
-					'ImportDeclaration[source.value=/^@site-leads\\u002F.+\\u002F/]',
-				message:
-					'Path access on site-leads dependencies is not allowed.',
-			},
+			// {
+			// 	selector:
+			// 		'ImportDeclaration[source.value=/^@siteleads\\u002F.+\\u002F/]',
+			// 	message:
+			// 		'Path access on siteleads dependencies is not allowed.',
+			// },
 			{
 				selector: 'ImportDeclaration[source.value="react"]',
 				message: 'Use @wordpress/element instead of react',

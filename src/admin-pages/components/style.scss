@@ -1,0 +1,87 @@
+@import "./debug-component/style";
+@import "./pro-features/style";
+
+.components-modal__frame.siteleads-post-message-modal {
+	max-height: unset;
+
+	.components-modal__header {
+		padding: 16px;
+	}
+
+	.components-modal__content {
+		padding: 16px;
+		margin-top: 56px;
+	}
+
+	.components-button > svg {
+		width: 16px;
+		height: 16px;
+	}
+}
+
+// Create Agent Modal
+.siteleads-create-agent-modal {
+	max-height: 90vh;
+
+	.components-modal__content {
+		margin-top: 0px;
+		padding: 0;
+
+		.agent-iframe {
+			width: calc(100vw - 40px) !important;
+			max-width: 900px;
+			height: calc(100vh - 140px) !important;
+			max-height: 670px;
+			border: none;
+			min-height: 600px;
+		}
+	}
+
+	.components-modal__header {
+		padding: 0 10px 0 0;
+		height: 50px;
+		border: none;
+	}
+
+	&.--is-last-step {
+		.components-modal__header {
+			button {
+				display: none;
+				visibility: hidden;
+			}
+		}
+
+		.components-modal__header-heading-container {
+			justify-content: center;
+		}
+	}
+}
+
+.siteleads-wp-admin-page {
+	.components-modal__screen-overlay {
+		backdrop-filter: blur(10px);
+	}
+	&:has(.siteleads-pro-feature-modal-backdrop) {
+		.components-modal__screen-overlay {
+			backdrop-filter: none;
+		}
+	}
+}
+
+#siteleads-page {
+	&:has(.siteleads-absolute-logo) {
+		.siteleads-inner-header {
+			display: none;
+		}
+	}
+}
+
+body:has(.siteleads-pro-feature-modal-backdrop) {
+	overflow: hidden;
+}
+
+.siteleads-pro-feature-modal-backdrop {
+	max-height: 100vw;
+	padding: 10px;
+	overflow: auto;
+}

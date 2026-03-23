@@ -1,44 +1,45 @@
 import { useEffect, useState } from '@wordpress/element';
 import { Icon } from '@wordpress/components';
 import classnames from 'classnames';
-import { ArrowUp } from '@site-leads/icons';
+import { ArrowUp } from '@siteleads/icons';
 import Select, { components } from 'react-select';
+import { __ } from '@wordpress/i18n';
 
 const defaultSelectOptions = [
 	{
-		label: 'Homepage',
+		label: __('Homepage', 'siteleads'),
 		value: 'homepage',
 	},
 	{
-		label: 'Link that contain',
+		label: __('Link that contain', 'siteleads'),
 		value: 'linkContain',
 	},
 	{
-		label: 'A specific link',
+		label: __('A specific link', 'siteleads'),
 		value: 'specificLink',
 	},
 	{
-		label: 'Links starting with',
+		label: __('Links starting with', 'siteleads'),
 		value: 'linksStartWith',
 	},
 	{
-		label: 'Links ending with',
+		label: __('Links ending with', 'siteleads'),
 		value: 'linksEndWith',
 	},
 	{
-		label: 'Wordpress Pages',
+		label: __('Wordpress Pages', 'siteleads'),
 		value: 'wp_pages',
 	},
 	{
-		label: 'Wordpress Posts',
+		label: __('Wordpress Posts', 'siteleads'),
 		value: 'wp_posts',
 	},
 	{
-		label: 'Wordpress Categories',
+		label: __('Wordpress Categories', 'siteleads'),
 		value: 'wp_categories',
 	},
 	{
-		label: 'Wordpress Tags',
+		label: __('Wordpress Tags', 'siteleads'),
 		value: 'wp_tags',
 	},
 ];
@@ -49,7 +50,7 @@ const StyledSelect = ({
 	options = defaultSelectOptions,
 	onChange = (value) => {},
 	className,
-	placeholder = 'Select...',
+	placeholder = __('Select…', 'siteleads'),
 	multiple = false,
 	minItems = 0,
 }) => {

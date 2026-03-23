@@ -28,11 +28,7 @@ const RadioIconControl = ({
 		}
 
 		if (option?.isCustom) {
-			console.log('is custom');
 			onChange(option.value);
-			if (value === option.value) {
-				console.log('Already selected');
-			}
 		} else {
 			if (value === option.value) {
 				return;

@@ -10,6 +10,10 @@ use function array_merge;
 use function count;
 use function is_array;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 function array_get_value( &$array, $parents, $default = null, $glue = '.' ) {
 	if ( ! $array || ! is_array( $array ) ) {
 		return $default;

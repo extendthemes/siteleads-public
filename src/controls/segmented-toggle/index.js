@@ -1,24 +1,22 @@
 import classnames from 'classnames';
 import { useState } from '@wordpress/element';
+import { __ } from '@wordpress/i18n';
 
 const SegmentedToggleControl = ({
 	label,
 	value,
-	name,
 	onChange,
-	placeholder = 'Enter text here...',
 	className,
 	options = [
 		{
-			label: 'Yes',
+			label: __('Yes', 'siteleads'),
 			value: 'yes',
 		},
 		{
-			label: 'No',
+			label: __('No', 'siteleads'),
 			value: 'no',
 		},
 	],
-	...rest
 }) => {
 	const [activeTab, setActiveTab] = useState(value ?? options[0].value);
 

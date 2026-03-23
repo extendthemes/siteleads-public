@@ -1,5 +1,5 @@
 import { CheckboxControl } from '../../checkbox-control';
-import { withColibriPath } from '@site-leads/core';
+import { withColibriPath } from '@siteleads/core';
 
 const CheckboxControlWithPath = withColibriPath(CheckboxControl);
 export { CheckboxControlWithPath };

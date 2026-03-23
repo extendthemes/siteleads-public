@@ -1,0 +1,548 @@
+.siteleads-root {
+	// With AI Assistant
+	.siteleads-widget {
+		/*--- Chat view --- */
+		&.--sl-chat-view {
+			.siteleads-chatbot-container {
+				&:has(
+						.siteleads-chatbot-container__wrapper
+							+ .siteleads-chatbot-container__channels-wrapper
+					) {
+					.siteleads-chatbot-container__wrapper {
+						border-radius: 10px 10px 0 0;
+					}
+				}
+
+				.siteleads-chatbot-container__wrapper {
+					box-shadow: none;
+					overflow: hidden;
+				}
+
+				.siteleads-chatbot-container__channels-wrapper {
+					display: flex;
+
+					width: var(--sl-chatbot-container-width);
+
+					translate: var(--sl-base-fab-size);
+					color: black;
+					font-family: var(--sl-footer-font-family, inherit);
+					font-size: var(--sl-footer-font-size, 14px);
+					font-weight: var(--sl-footer-font-weight, 400);
+
+					.siteleads-chatbot-container__channels {
+						display: flex;
+						background-color: var(--sl-footer-background);
+						flex: 1;
+
+						.siteleads-chatbot-container__channels-carousel-wrapper {
+							display: flex;
+							position: relative;
+							overflow: hidden;
+							width: calc(
+								100% / (var(--sl-carousel-items) + 1) *
+									var(--sl-carousel-items)
+							);
+							.siteleads-chatbot-container__channels-carousel {
+								display: flex;
+								flex-direction: row;
+								flex: 1;
+								position: absolute;
+								top: 0;
+								bottom: 0;
+								left: 0;
+								right: 0;
+								//translate: calc(-100% / 3 * 1);
+								transition: translate 300ms ease-in-out;
+
+								.siteleads-chatbot-container__channel {
+									min-width: calc(
+										100% / var(--sl-carousel-items)
+									);
+									max-width: calc(
+										100% / var(--sl-carousel-items)
+									);
+								}
+							}
+						}
+
+						.siteleads-chatbot-container__channel {
+							gap: 3px;
+							text-decoration: none;
+							color: transparent;
+							padding: 10px 4px;
+							width: calc(100% / (var(--sl-carousel-items) + 1));
+							position: relative;
+							--icon-size: 20px;
+
+							&[data-channel="snapchat"] {
+								svg path {
+									stroke: var(
+										--sl-channels-icon-color,
+										rgba(181, 184, 189, 1)
+									) !important;
+									fill: transparent !important;
+								}
+							}
+
+							.siteleads-chatbot-container__channel-icon {
+								width: auto;
+								height: var(--icon-size);
+								color: transparent;
+
+								svg {
+									width: 100%;
+									height: 100%;
+									scale: 1.1;
+								}
+							}
+
+							.siteleads-chatbot-container__channel-name {
+								line-height: 100%;
+								color: var(
+									--sl-channels-icon-color,
+									rgba(181, 184, 189, 1)
+								);
+								user-select: none;
+								white-space: nowrap;
+								overflow: hidden;
+								text-overflow: ellipsis;
+								margin: 4px auto 0px;
+								text-align: center;
+							}
+
+							&:before {
+								content: "";
+								position: absolute;
+								width: 0%;
+								height: 2px;
+								background-color: transparent;
+								top: -2px;
+								left: 50%;
+								opacity: 0.2;
+								transition: background-color 200ms ease-in-out,
+									opacity 200ms ease-in-out,
+									width 200ms ease-in-out,
+									left 200ms ease-in-out,
+									top 200ms ease-in-out;
+							}
+
+							&.--siteleads-agent-channel,
+							&:hover {
+								&:before {
+									background-color: var(
+										--sl-header-background
+									);
+									opacity: 1;
+									width: 80%;
+									left: 10%;
+									top: 0px;
+								}
+							}
+						}
+					}
+
+					.siteleads-chatbot-container__nav-buttons {
+						width: 26px;
+						display: flex;
+						flex-direction: column;
+						justify-content: space-around;
+						position: relative;
+
+						&::before {
+							content: "";
+							position: absolute;
+							top: 0;
+							bottom: 0;
+							left: 0;
+							width: 1px;
+							height: 100%;
+							background: var(
+								--sl-channels-icon-color,
+								rgba(181, 184, 189, 1)
+							);
+							opacity: 0.2;
+						}
+
+						background-color: var(--sl-footer-background);
+
+						button {
+							background: transparent;
+							border: none;
+							padding: 0;
+							display: flex;
+							justify-content: center;
+							align-items: center;
+							height: 100%;
+
+							&:hover {
+								cursor: pointer;
+							}
+
+							&[disabled] {
+								opacity: 0.7;
+								cursor: initial;
+							}
+
+							svg {
+								color: var(
+									--sl-channels-icon-color,
+									rgba(181, 184, 189, 1)
+								);
+								scale: 1.2;
+							}
+
+							&[data-direction="next"] {
+								rotate: 180deg;
+							}
+						}
+
+						&:has(button[data-direction="prev"]:disabled):has(
+								button[data-direction="next"]:disabled
+							) {
+							display: none;
+						}
+					}
+				}
+
+				/*&__terms-of-use {
+					translate: var(--sl-base-fab-size);
+					border-radius: 0 0 10px 10px;
+				}*/
+			}
+
+			&.--agent-only {
+				.siteleads-chatbot-container {
+					&__wrapper {
+						bottom: 0;
+					}
+
+					&:has(.siteleads-chatbot-container__terms-of-use) {
+						.siteleads-chatbot-container__wrapper {
+							bottom: var(--sl-terms-of-use-container-height);
+						}
+					}
+				}
+			}
+
+			// Force hide chatbot if contact launcher is open
+			&:has(.siteleads-contact-launcher[data-is-open="true"]) {
+				.siteleads-chatbot-container {
+					display: none !important;
+				}
+			}
+		}
+	}
+
+	// Channel Launcher
+	.siteleads-widget {
+		/*--- Chat view --- */
+		&.--sl-chat-view {
+			--sl-contact-size: 40px;
+
+			.siteleads-channel-launcher {
+				overflow: hidden;
+				display: none;
+				position: absolute;
+				bottom: var(--sl-fab-offset);
+				right: 0;
+				translate: 0 calc(-1 * var(--sl-full-fab-size));
+				transform: translateY(150%);
+				border-radius: 8px;
+				color: #3e3e3e;
+				animation: sl-animate-hide-window
+					var(--sl-switch-animation-duration) ease-in-out forwards;
+				width: min(
+					300px,
+					calc(100vw - 2 * var(--sl-fab-offset) - 20px)
+				);
+
+				&.sl-show-channels {
+					display: block;
+					animation: sl-animate-show-window
+						var(--sl-switch-animation-duration) ease-in-out forwards;
+				}
+
+				&__content {
+					--overlap-gap: 10px;
+					&__header {
+						position: relative;
+						min-height: 68px;
+						background-color: var(--sl-header-bg, purple);
+						display: flex;
+						align-items: center;
+						justify-content: space-between;
+						padding: 22px 22px calc(22px + var(--overlap-gap)) 22px;
+						text-transform: capitalize;
+						font-size: 14px;
+						font-weight: 500;
+						color: white;
+						letter-spacing: 0.5px;
+						gap: 8px;
+
+						span {
+							font-size: 20px;
+							font-weight: 600;
+							display: block;
+							flex-grow: 1;
+						}
+
+						&__close {
+							--sl-icon-color: white;
+							display: flex;
+							align-items: center;
+							height: 22px;
+							width: 22px;
+							color: transparent;
+							aspect-ratio: 1;
+							position: relative;
+
+							&::before {
+								content: "";
+								position: absolute;
+								inset: 0;
+								background-color: var(--sl-icon-color);
+								border-radius: 50%;
+								opacity: 0;
+								transition: opacity 200ms ease-in-out;
+								width: 28px;
+								height: 28px;
+								left: 50%;
+								top: 50%;
+								transform: translate(-50%, -50%);
+							}
+
+							&:hover::before {
+								opacity: 0.3;
+							}
+
+							svg {
+								width: 100%;
+								height: 100%;
+							}
+
+							&:hover {
+								cursor: pointer;
+							}
+						}
+					}
+
+					&__body {
+						position: relative;
+						background-color: white;
+						padding: 20px;
+						border-radius: 8px;
+						margin-top: calc(-1 * var(--overlap-gap));
+					}
+				}
+
+				&__channels-carousel {
+					--sl-items-gap: 10px;
+
+					display: flex;
+					background-color: white;
+					border-radius: 8px;
+					overflow: hidden;
+					padding-right: 6px;
+					flex-direction: column;
+					gap: 16px;
+
+					&__navigation {
+						display: flex;
+						flex-direction: column;
+
+						button {
+							width: 24px;
+							height: 24px;
+							margin: 0;
+							border: none;
+							background: transparent;
+							display: flex;
+							align-items: end;
+							justify-content: center;
+							padding: 2px 0;
+							box-sizing: border-box;
+
+							&[data-direction="next"] {
+								align-items: start;
+
+								svg {
+									rotate: 180deg;
+								}
+							}
+
+							&:hover:not([disabled="true"]) {
+								cursor: pointer;
+							}
+						}
+					}
+				}
+
+				&__description {
+					display: flex;
+					gap: 7px;
+					background-color: #f5f5f5;
+					padding: 10px 14px;
+					border-radius: 8px;
+
+					span {
+						font-size: 14px;
+						font-weight: 500;
+						line-height: 1.5;
+						color: #404040;
+					}
+				}
+
+				&__channels-wrapper {
+					position: relative;
+					display: flex;
+					flex: 1;
+					align-items: center;
+					justify-content: start;
+				}
+
+				&__channels {
+					--sl-contact-size: var(--sl-default-fab-size, 54px);
+					display: flex;
+					max-width: 100%;
+					gap: var(--sl-items-gap, 6px);
+					transition: left 300ms ease-in-out;
+					flex-wrap: wrap;
+					width: 100%;
+					justify-content: flex-start;
+
+					.siteleads-channel__wrapper,
+					.siteleads-channel__icon {
+						width: var(--sl-contact-size);
+						height: var(--sl-contact-size);
+						box-shadow: none !important;
+					}
+				}
+			}
+
+			// &[data-device="mobile"] {
+			.siteleads-channel__label {
+				display: none !important;
+			}
+			// }
+
+			.siteleads-contact-launcher {
+				//bottom: var(--sl-fab-offset);
+				right: 0;
+
+				&[data-is-open="true"] {
+					display: block;
+				}
+
+				&__content__header {
+				}
+			}
+
+			// Animate
+			&:has(.siteleads-contact-launcher[data-is-open="true"]) {
+				.siteleads-channel-launcher {
+					animation: sl-animate-hide-window
+						var(--sl-switch-animation-duration) ease-in-out forwards;
+				}
+			}
+
+			// Hide channel launcher if contact launcher
+			&:has([data-is-open="true"]) {
+				.siteleads-channel-launcher {
+					//display: none;
+				}
+			}
+
+			&:has(.siteleads-chatbot-opened) {
+				.siteleads-channel__label {
+					display: none !important;
+				}
+			}
+
+			.siteleads-chatbot-container__channels-wrapper {
+				&::before {
+					background-color: var(
+						--sl-channels-icon-color,
+						rgba(181, 184, 189, 1)
+					);
+					content: "";
+					position: absolute;
+					top: 0;
+					left: 0;
+					width: 100%;
+					height: 1px;
+					opacity: 0.2;
+					z-index: 10;
+					pointer-events: none;
+				}
+			}
+
+			&[data-device="desktop"] {
+				.siteleads-chatbot-container__wrapper {
+					right: 0;
+					translate: 0;
+				}
+
+				.siteleads-chatbot-container__terms-of-use {
+					translate: 0;
+				}
+
+				.siteleads-chatbot-container {
+					.siteleads-chatbot-container__channels-wrapper {
+						translate: 0;
+						border-radius: 0 0 8px 8px;
+						position: relative;
+					}
+				}
+
+				&.--is-trying-agent {
+					.siteleads-chatbot-container {
+						right: 0;
+						bottom: calc(
+							var(--sl-fab-offset) + var(--sl-base-fab-size)
+						);
+					}
+				}
+
+				// Hide channel label when hover over channel (single channel case)
+				&:has(.siteleads-contact-launcher[data-is-open="true"]) {
+					.siteleads-channel__label {
+						display: none;
+					}
+				}
+			}
+		}
+	}
+}
+
+// Left positioning
+.siteleads-root.--siteleads-root-alignment-left {
+	.siteleads-button {
+		left: 0;
+	}
+
+	.siteleads-widget.--sl-chat-view {
+		.siteleads-chatbot-container__channels-wrapper:not(.extra-1):not(
+				.extra-2
+			),
+		.siteleads-chatbot-container__terms-of-use:not(.extra-1) {
+			left: 0;
+			translate: 0;
+		}
+
+		.siteleads-channel-launcher {
+			left: 0;
+			//translate: 0 calc(-1 * var(--sl-base-fab-size));
+		}
+
+		&[data-device="desktop"] {
+			.siteleads-chatbot-container {
+				left: 0;
+				right: auto;
+
+				.siteleads-chatbot-container__wrapper {
+					left: 0;
+				}
+			}
+		}
+	}
+}

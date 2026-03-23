@@ -2,7 +2,7 @@
 	"compilerOptions": {
 		"baseUrl": "./",
 		"paths": {
-			"@site-leads/*": ["src/*"],
+			"@siteleads/*": ["src/*"],
 			"~/*": ["./node_modules"]
 		},
 		"sourceMap": true,

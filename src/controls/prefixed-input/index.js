@@ -1,5 +1,5 @@
 import _ from 'lodash';
-import CustomSelectControl from '@site-leads/controls/custom-select-control/custom-select-control';
+import CustomSelectControl from '@siteleads/controls/custom-select-control/custom-select-control';
 
 const PrefixedInput = ({
 	name,

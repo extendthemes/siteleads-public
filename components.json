@@ -5,18 +5,18 @@
 	"tsx": false,
 	"tailwind": {
 		"config": "tailwind.config.js",
-		"css": "@site-leads/shadcn-ui/styles/tailwind.css",
+		"css": "@siteleads/shadcn-ui/styles/tailwind.css",
 		"baseColor": "neutral",
 		"cssVariables": true,
 		"prefix": ""
 	},
 	"iconLibrary": "lucide",
 	"aliases": {
-		"components": "@site-leads/shadcn-ui/components",
-		"utils": "@site-leads/shadcn-ui/lib/utils",
-		"ui": "@site-leads/shadcn-ui/components/ui",
-		"lib": "@site-leads/shadcn-ui/lib",
-		"hooks": "@site-leads/shadcn-ui/hooks"
+		"components": "@siteleads/shadcn-ui/components",
+		"utils": "@siteleads/shadcn-ui/lib/utils",
+		"ui": "@siteleads/shadcn-ui/components/ui",
+		"lib": "@siteleads/shadcn-ui/lib",
+		"hooks": "@siteleads/shadcn-ui/hooks"
 	},
 	"registries": {}
 }

@@ -1,0 +1,13 @@
+.siteleads-root {
+	// Delay widget display
+	/*.siteleads-widget.--hidden-by-delay {
+		display: none;
+		visibility: hidden;
+	}*/
+
+	// Display on exit intent
+	.siteleads-widget[data-display-on-scroll] {
+		display: none;
+		visibility: hidden;
+	}
+}

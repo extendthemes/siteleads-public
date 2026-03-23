@@ -30,6 +30,8 @@
 		border-radius: 4px;
 		overflow: hidden;
 		height: 35px;
+		padding: 0 4px;
+		gap: 4px;
 	}
 
 	button {
@@ -40,9 +42,9 @@
 		font-weight: 500;
 		white-space: nowrap;
 		font-size: 14px;
+		height: 29px;
 		width: 100%;
 		border-radius: 2px;
-		padding: 8px 10px;
 
 		&:not(:last-child) {
 			border-right: 1px solid $lsc-border-color;

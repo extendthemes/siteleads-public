@@ -6,34 +6,112 @@ use SiteLeads\Constants;
 use SiteLeads\Core\AssetsRegistry;
 use SiteLeads\Core\Singleton;
 use SiteLeads\Features\Widgets\FCWidgets;
+use SiteLeads\Features\Widgets\FCWidgetsManager;
 use SiteLeads\Utils;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 class Admin {
+
 	use Singleton;
 
 	protected function __construct() {
-
 		$this->bootstrap();
 	}
 
 	public function bootstrap() {
-
 		add_action( 'init', array( $this, 'registerPostType' ), 9 );
 		add_action( 'admin_enqueue_scripts', array( $this, 'loadGeneralAdminStyles' ) );
 
 		add_action( 'admin_menu', array( $this, 'addMenuPage' ) );
 		add_action( 'admin_enqueue_scripts', array( $this, 'loadAdminScripts' ) );
 
-		if ( Utils::isSiteLeadsAdminPage() ) {
-			add_action( 'admin_init', array( $this, 'checkContentExistence' ) );
-			add_filter( 'admin_body_class', array( $this, 'addAdminBodyClass' ), 10, 1 );
-		}
+		add_action( 'admin_init', array( $this, 'checkContentExistence' ) );
+		add_filter( 'admin_body_class', array( $this, 'addAdminBodyClass' ), 10, 1 );
 
 		add_filter( 'plugin_row_meta', array( $this, 'addBuildNumberToInPluginsList' ), 10, 4 );
+
+		add_action( 'wp_ajax_check_wc_status', array( $this, 'check_wc_status' ) );
+		add_action( 'wp_ajax_nopriv_check_wc_status', array( $this, 'check_wc_status' ) );
+
+		add_action( 'admin_footer', array( $this, 'loadDialogContainer' ) );
+
+		$this->maybeRegisterWebsite();
+	}
+
+	public function maybeRegisterWebsite() {
+		if ( ! is_admin() ) {
+			return;
+		}
+
+		$apiKey = self::getApiKey();
+
+		if ( ! $apiKey ) {
+			return;
+		}
+
+		$option_key     = sprintf( 'sl_reg_%s', md5( $apiKey ) );
+		$site_url       = get_site_url();
+		$registered_url = get_option( $option_key, null );
+		if ( $site_url === $registered_url ) {
+			return;
+		}
+
+		$endpoint = SITELEADS_DASHBOARD_ROOT_URL . '/api/register-website';
+
+		$response = wp_remote_post(
+			$endpoint,
+			array(
+				'body'    => json_encode(
+					array(
+						'apiKey'  => $apiKey,
+						'siteUrl' => $site_url,
+					)
+				),
+				'headers' => array(
+					'Content-Type' => 'application/json',
+				),
+			)
+		);
+
+		if ( is_wp_error( $response ) ) {
+			return false;
+		}
+
+		$status_code = wp_remote_retrieve_response_code( $response );
+
+		if ( $status_code !== 200 ) {
+			return false;
+		}
+
+		update_option( $option_key, $site_url );
+	}
+
+	public function check_wc_status() {
+		if ( ! defined( 'DOING_AJAX' ) || ! DOING_AJAX ) {
+			wp_send_json_error( __( 'Invalid request.', 'siteleads' ) );
+
+			return;
+		}
+
+		$is_active = class_exists( 'WooCommerce' );
+		wp_send_json_success(
+			array(
+				'active' => $is_active,
+			)
+		);
+
+		wp_die();
 	}
 
 
 	public function checkContentExistence() {
+		if ( ! Utils::isSiteLeadsAdminPage() ) {
+			return;
+		}
+
 		$post_type = Constants::$siteLeadsDataPostType;
 
 		$instance_id = get_posts(
@@ -46,38 +124,114 @@ class Admin {
 		);
 		if ( empty( $instance_id ) && current_user_can( 'edit_posts' ) ) {
 
-			$content     = file_get_contents( Utils::getFilePath( 'defaults/default-data.json' ) );
-			$postContent = json_encode( json_decode( $content, true ), JSON_FORCE_OBJECT );
+			$content = file_get_contents( Utils::getFilePath( 'defaults/default-data.json' ) );
 			//create a default instance
 			wp_insert_post(
 				array(
 					'post_type'    => $post_type,
 					'post_status'  => 'publish',
-					'post_title'   => 'SiteLeads Data',
+					'post_title'   => __( 'SiteLeads Data', 'siteleads' ),
 					'post_name'    => $post_type,
 					'post_author'  => get_current_user_id(),
-					'post_content' => $postContent,
+					'post_content' => $content,
 				)
 			);
 		}
 	}
 
 	public function addAdminBodyClass( $classes ) {
+
+		if ( ! Utils::isSiteLeadsAdminPage() ) {
+			return $classes;
+		}
+
 		return $classes . ' siteleads-wp-admin-page';
 	}
 
+	private static function loadGreetingTemplates() {
+		$templates = array();
+		$types     = array( 'simple', 'narrow', 'vertical', 'horizontal', 'circle' );
+		foreach ( $types as $type ) {
+			$path = SITELEADS_ROOT_DIR . '/lib/Features/Greetings/definitions/' . $type . '.php';
+			if ( file_exists( $path ) ) {
+				$type_templates = require_once $path;
+				foreach ( $type_templates as $template ) {
+					$templates[] = array_merge(
+						array(
+							'type' => $type,
+						),
+						$template
+					);
+				}
+			}
+		}
 
-	public function getBackendData() {
+		$templates          = apply_filters( 'siteleads_greeting_templates', $templates );
+		$template_overrides = array(
+			'entranceDelay' => 1,
+			'dismissDelay'  => 15,
+			'dismiss'       => 'on-widget-click',
+		);
+
+		foreach ( $templates as &$template ) {
+			if ( ! isset( $template['preview_image'] ) ) {
+				$template['preview_image'] = Utils::getUrl(
+					sprintf(
+						'assets/greetings/%s/%s.png',
+						$template['type'],
+						$template['template']
+					)
+				);
+			}
+
+			if ( ! isset( $template['_template'] ) ) {
+				$template['_template'] = null;
+			}
+			$template = array_merge( $template, $template_overrides );
+		}
+
+		return $templates;
+	}
+
+	public static function getApiKey() {
+		$ai_key = get_option( 'siteleads_ai_api_key', null );
+		$ai_key = apply_filters( 'siteleads_get_ai_key', $ai_key );
+		return $ai_key;
+	}
+
+	public static function getApiKeyIdentifier() {
+		return get_option( 'siteleads_ai_key_identifier', '' );
+	}
+
+
+
+	public static function getBackendData() {
+		$ai_key = self::getApiKey();
+
+		$channelsIcons = array();
+
+		foreach ( Constants::$channels as $channel ) {
+			$channelsIcons[ $channel ] = Utils::getIconAsset( "channels-icons/{$channel}.svg" );
+		}
+
 		$settings = array(
-			'base_url'              => site_url(),
-			'admin_url'             => admin_url(),
-			'ajax_url'              => admin_url( 'admin-ajax.php' ),
-			'plugin_url'            => SITELEADS_ROOT_URL,
-			'admin_plugins_url'     => admin_url( 'plugins.php' ),
-			'bpaNonce'              => wp_create_nonce( 'bpa_wp_nonce' ),
-			'events_nonce'          => wp_create_nonce( 'events_nonce' ),
-			'showDebug'             => defined( '\SITELEADS_DEBUG' ) && \SITELEADS_DEBUG,
-			'siteLeadsDataPostType' => Constants::$siteLeadsDataPostType,
+			'base_url'                => site_url(),
+			'admin_url'               => admin_url(),
+			'ajax_url'                => admin_url( 'admin-ajax.php' ),
+			'plugin_url'              => SITELEADS_ROOT_URL,
+			'admin_plugins_url'       => admin_url( 'plugins.php' ),
+			'bpaNonce'                => wp_create_nonce( 'bpa_wp_nonce' ),
+			'events_nonce'            => wp_create_nonce( 'events_nonce' ),
+			'showDebug'               => defined( '\SITELEADS_DEBUG' ) && \SITELEADS_DEBUG,
+			'siteLeadsDataPostType'   => Constants::$siteLeadsDataPostType,
+			'siteLeadsChatbotRootUrl' => SITELEADS_DASHBOARD_ROOT_URL,
+			'siteLeadsAIKey'          => $ai_key,
+			'timezone'                => wp_timezone()->getName(),
+			'upgrade_url'             => Utils::getWebsiteURL( 'upgrade' ),
+			'greetings_templates'     => static::loadGreetingTemplates(),
+			'channelsIcons'           => $channelsIcons,
+			'channelTypes'            => Constants::$channels,
+			'defaultWidgetTemplate'   => FCWidgetsManager::getDefaultWidgetTemplate(),
 		);
 
 		$widgets_data = array();
@@ -87,30 +241,30 @@ class Admin {
 
 		$settings['widgets'] = $widgets_data;
 
-		return $settings;
+		return apply_filters( 'siteleads_admin_backend_data', $settings );
 	}
 
 	public function loadBackendData() {
-		$settings = $this->getBackendData();
+		$settings = self::getBackendData();
 
 		wp_add_inline_script(
-			'jquery',
+			AssetsRegistry::getAssetHandle( 'admin-pages' ),
 			sprintf(
 				'window.siteLeadsUtils = %s;',
 				wp_json_encode( $settings )
-			)
+			),
+			'before'
 		);
 	}
 
 	public function loadAdminScripts() {
-
 		if ( ! Utils::isSiteLeadsAdminPage() ) {
 			return;
 		}
 
 		AssetsRegistry::enqueueAssetGroup( 'admin-pages' );
-		AssetsRegistry::addInlineScript(
-			'admin-pages',
+		wp_add_inline_script(
+			AssetsRegistry::getAssetHandle( 'admin-pages' ),
 			'window.siteLeadsInit();'
 		);
 
@@ -153,7 +307,6 @@ class Admin {
 	}
 
 	public function registerPostType() {
-
 		if ( post_type_exists( Constants::$siteLeadsDataPostType ) ) {
 			return;
 		}
@@ -182,11 +335,9 @@ class Admin {
 		);
 
 		register_post_type( Constants::$siteLeadsDataPostType, $args );
-
 	}
 
 	public function addMenuPage() {
-
 		\add_menu_page(
 			__( 'SiteLeads', 'siteleads' ),
 			__( 'SiteLeads', 'siteleads' ),
@@ -200,39 +351,175 @@ class Admin {
 
 		wp_add_inline_style(
 			'admin-menu',
-			implode(
-				'',
-				array(
-					'#adminmenu a.toplevel_page_siteleads img { max-width: 20px; display: block;margin: 0; padding: 0; }',
-					'#adminmenu  a.toplevel_page_siteleads .dashicons-before { display: flex; align-items: center;justify-content: center;}',
-				)
-			)
+			'#adminmenu a.toplevel_page_siteleads img { max-width: 20px; display: block;margin: 0; padding: 0; }' .
+				'#adminmenu  a.toplevel_page_siteleads .dashicons-before { display: flex; align-items: center;justify-content: center;}' .
+				'#adminmenu  .toplevel_page_siteleads a[href*="siteleads-upgrade"] { color: #dab6fc !important; }' .
+				'#adminmenu  .toplevel_page_siteleads a.siteleads-upgrade-link { color: #dab6fc !important; }' .
+				'#adminmenu  .siteleads-upgrade-link-text{display flex;align-items:center;display: flex;gap: 4px;}' .
+				'#adminmenu  .siteleads-upgrade-link-text svg {width: 1.25em;height:1.25em;}'
 		);
 
+		add_submenu_page(
+			'siteleads',
+			__( 'Dashboard', 'siteleads' ),
+			__( 'Dashboard', 'siteleads' ),
+			'manage_options',
+			'siteleads',
+			array( $this, 'loadAdminPage' )
+		);
+
+		add_submenu_page(
+			'siteleads',
+			__( 'Analytics', 'siteleads' ),
+			__( 'Analytics', 'siteleads' ),
+			'manage_options',
+			'siteleads-analytics',
+			array( $this, 'loadAnalyticsPage' )
+		);
+
+		add_submenu_page(
+			'siteleads',
+			__( 'Messages', 'siteleads' ),
+			__( 'Messages', 'siteleads' ),
+			'manage_options',
+			'siteleads-messages',
+			array( $this, 'loadMessagesPage' )
+		);
+
+		add_submenu_page(
+			'siteleads',
+			__( 'Leads', 'siteleads' ),
+			__( 'Leads', 'siteleads' ),
+			'manage_options',
+			'siteleads-leads',
+			array( $this, 'loadManageLeadsPage' )
+		);
+
+		add_submenu_page(
+			'siteleads',
+			__( 'My Account', 'siteleads' ),
+			__( 'My Account', 'siteleads' ),
+			'manage_options',
+			'siteleads-my-account',
+			array( $this, 'loadMyAccountPage' )
+		);
+
+		add_submenu_page(
+			'siteleads',
+			__( 'Upgrade', 'siteleads' ),
+			sprintf(
+				'<span class="siteleads-upgrade-link-text"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-crown-icon lucide-crown"><path d="M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z"/><path d="M5 21h14"/></svg><span>%s</span></span>',
+				esc_html__( 'Upgrade to PRO', 'siteleads' )
+			),
+			'manage_options',
+			'siteleads-upgrade',
+			''
+		);
+
+		do_action( 'siteleads_admin_menu', $this );
+
+		add_action(
+			'in_admin_header',
+			function () {
+				?>
+				<script>
+					(function(props){
+						const upgradeLink = document.querySelector('.toplevel_page_siteleads a[href*="siteleads-upgrade"]');
+						if(upgradeLink){
+							upgradeLink.setAttribute('href', props.upgradeURL);
+							upgradeLink.setAttribute('target', '_blank');
+							upgradeLink.classList.add('siteleads-upgrade-link');
+						}
+					})(
+					<?php
+						echo wp_json_encode(
+							array(
+								'upgradeURL' => Utils::getWebsiteURL( 'upgrade' ),
+							)
+						);
+					?>
+					);
+				</script>
+				<?php
+			}
+		);
 	}
 
 	public function loadAdminPage() {
+
 		?>
+
 		<div id="siteleads-page" class="--siteleads-is-loading" data-page="dashboard">
 			<div class="siteleads-container">
 				<div class="siteleads-loader"></div>
 			</div>
 		</div>
+
 		<?php
 	}
 
+	public function loadDialogContainer() {
+		if ( ! Utils::isSiteLeadsAdminPage() ) {
+			return;
+		}
 
+		?>
+		<div class="siteleads-dialog-container"></div>
+		<?php
+	}
+
+	public function loadAnalyticsPage() {
+		?>
+
+		<div id="siteleads-page" class="--siteleads-is-loading" data-page="analytics">
+			<div class="siteleads-container">
+				<div class="siteleads-loader"></div>
+			</div>
+		</div>
+
+		<?php
+	}
+
+	public function loadMessagesPage() {
+		?>
+
+		<div id="siteleads-page" class="--siteleads-is-loading" data-page="messages">
+			<div class="siteleads-container">
+				<div class="siteleads-loader"></div>
+			</div>
+		</div>
+
+		<?php
+	}
+
+	public function loadManageLeadsPage() {
+		?>
+
+		<div id="siteleads-page" class="--siteleads-is-loading" data-page="leads">
+			<div class="siteleads-container">
+				<div class="siteleads-loader"></div>
+			</div>
+		</div>
+
+		<?php
+	}
+
+	public function loadMyAccountPage() {
+		?>
+
+		<div id="siteleads-page" class="--siteleads-is-loading" data-page="my-account">
+			<div class="siteleads-container">
+				<div class="siteleads-loader"></div>
+			</div>
+		</div>
+
+		<?php
+	}
 
 	public function addBuildNumberToInPluginsList( $plugin_meta, $plugin_file ) {
-		$plugins_dir    = trailingslashit(
-			wp_normalize_path( WP_CONTENT_DIR . '/plugins/' )
-		);
-		$image_hub_file = str_replace(
-			$plugins_dir,
-			'',
-			wp_normalize_path( SITELEADS_ENTRY_FILE )
-		);
-		if ( $plugin_file === $image_hub_file ) {
+		$basename = plugin_basename( SITELEADS_ENTRY_FILE );
+
+		if ( $plugin_file === $basename ) {
 			$plugin_meta[0] =
 				"{$plugin_meta[0]} (build: " . SITELEADS_BUILD_NUMBER . ')';
 		}

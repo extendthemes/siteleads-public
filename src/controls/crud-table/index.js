@@ -2,6 +2,7 @@ import { memo } from '@wordpress/element';
 import Table from 'react-bootstrap/Table';
 import { Button } from '@wordpress/components';
 import { plusCircle } from '@wordpress/icons';
+import { __ } from '@wordpress/i18n';
 import _ from 'lodash';
 
 const CrudTable = memo(
@@ -13,7 +14,7 @@ const CrudTable = memo(
 		isLoading = false,
 		showHeader = true,
 		showEmptyMessage = true,
-		emptyMessage = 'No items found',
+		emptyMessage = __('No items found', 'siteleads'),
 	}) => {
 		const hasItems = items.length > 0;
 		let Content;
@@ -31,7 +32,7 @@ const CrudTable = memo(
 				{showHeader && (
 					<div className="siteleads-templates-crud-table__header">
 						<Button isPrimary icon={plusCircle} {...addButtonProps}>
-							Add
+							{__('Add', 'siteleads')}
 						</Button>
 					</div>
 				)}
@@ -50,8 +51,7 @@ const CrudTable = memo(
 								</th>
 							))}
 							<th className={'column-header_actions'}>
-								{' '}
-								Actions
+								{__('Actions', 'siteleads')}
 							</th>
 						</tr>
 					</thead>
@@ -74,7 +74,7 @@ const LoadingTableContent = () => {
 		<tr>
 			<td colSpan="3">
 				<div className="siteleads-templates-crud-table__empty-content">
-					Loading...
+					{__('Loading…', 'siteleads')}
 				</div>
 			</td>
 		</tr>

@@ -5,6 +5,10 @@ namespace SiteLeads\Features;
 use SiteLeads\Core\Singleton;
 use SiteLeads\Features\Widgets\FCWidgets;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 class Features {
 
 	use Singleton;
@@ -17,11 +21,14 @@ class Features {
 		if ( ! is_admin() ) {
 			$isAjaxOrRest = defined( 'XMLRPC_REQUEST' ) || defined( 'REST_REQUEST' ) || ( defined( 'DOING_AJAX' ) && DOING_AJAX );
 			if ( ! $isAjaxOrRest ) {
-				//only load the widgets in the frontend
-				FCWidgets::load();
+				FCWidgets::load()->addHooks();
 			}
 		}
 
+		FCAnalytics::load();
+		FCPreviewWidget::load();
+		Rest::load();
+		new FrontendWidgetLoadActions();
 	}
 
 	public function allow_svg_uploads( $mimes ) {

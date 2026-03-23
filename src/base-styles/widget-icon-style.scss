@@ -1,0 +1,46 @@
+@mixin widget-icon-style() {
+	span.siteleads-widget-svg-wrapper {
+		--sl-icon-size: calc(var(--sl-base-fab-size) * 0.5);
+
+		box-sizing: border-box;
+		width: var(--sl-base-fab-size);
+		color: var(--sl-icon-color);
+		height: var(--sl-base-fab-size);
+		display: flex;
+		align-items: center;
+		justify-content: center;
+
+		svg {
+			box-sizing: border-box;
+			display: block;
+
+			width: var(--sl-icon-size);
+			height: auto;
+
+			&.lucide-send {
+				margin-left: calc(-0.1 * var(--sl-icon-size));
+				margin-top: calc(0.1 * var(--sl-icon-size));
+			}
+
+			&.lucide-mail,
+			&.lucide-message-circle {
+				margin-top: calc(-0.05 * var(--sl-icon-size));
+			}
+		}
+	}
+
+	.sl-channel-contact-icon {
+		width: var(--sl-base-fab-size);
+		background-color: var(--sl-icon-color);
+		height: var(--sl-base-fab-size);
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		border-radius: 100%;
+
+		svg {
+			width: 64%;
+			height: 64%;
+		}
+	}
+}

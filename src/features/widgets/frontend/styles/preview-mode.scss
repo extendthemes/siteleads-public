@@ -1,0 +1,38 @@
+html:has(.siteleads-widget.--preview-mode) {
+	margin-top: 0 !important;
+	overflow: hidden;
+
+	#wpadminbar {
+		display: none;
+	}
+}
+
+html:has(.siteleads-preview-overlay) {
+	overflow: hidden;
+
+	#kubio,
+	body {
+		background: transparent;
+
+		> .site,
+		.wp-site-blocks,
+		> div:has(> main),
+		> div:has(> #content) {
+			opacity: 0;
+		}
+
+		.siteleads-preview-overlay {
+			opacity: 0.64;
+			filter: blur(10px);
+			position: fixed;
+			top: 0;
+			left: 0;
+			width: 100%;
+			height: 100%;
+			background: white;
+			user-select: none;
+			pointer-events: none;
+			z-index: 10;
+		}
+	}
+}

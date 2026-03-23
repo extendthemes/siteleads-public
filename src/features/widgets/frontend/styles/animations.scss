@@ -1,0 +1,255 @@
+@mixin sl-seeker-effect-builder(
+	$name,
+	$duration: 1s,
+	$iteration-count: 1,
+	$timing: linear
+) {
+	.siteleads-button,
+	&[data-single-channel="true"] .siteleads-widget__channels {
+		animation: siteleads-seeker-#{$name} $duration $timing $iteration-count;
+		@content;
+	}
+}
+
+.siteleads-root {
+	[data-force-animation-stop] {
+		animation: none !important;
+	}
+
+	.siteleads-widget.--has-attention-effect {
+		&.siteleads-animation {
+			&__blink {
+				@include sl-seeker-effect-builder("blink", 1s, 1);
+			}
+
+			&__bounce {
+				@include sl-seeker-effect-builder("bounce", 1s, 2);
+			}
+
+			&__pulse {
+				@include sl-seeker-effect-builder("pulse", 1s, 3) {
+					animation-timing-function: ease-in-out;
+				}
+			}
+
+			&__spin {
+				.siteleads-button .fc-button-icon,
+				&.--is-trying-agent .siteleads-channel__aiAgent,
+				&[data-single-channel="true"]
+					.siteleads-widget__channels
+					> .siteleads-channel__wrapper {
+					animation: siteleads-seeker-spin 1s linear 1;
+				}
+			}
+
+			&__shockwave {
+				@include sl-seeker-effect-builder("shockwave", 1.5s, 3) {
+					border-radius: 100%;
+				}
+			}
+
+			&__waggle {
+				--base-angle: 10deg;
+				@include sl-seeker-effect-builder("waggle", 1s, 2);
+			}
+
+			&__shine {
+				.siteleads-button,
+				&.--is-trying-agent .siteleads-channel__aiAgent,
+				&[data-single-channel="true"] .siteleads-widget__channels {
+					&::after {
+						content: "";
+						position: absolute;
+						top: 0;
+						left: 0;
+						width: 100%;
+						height: 100%;
+						border-radius: 100%;
+						background: linear-gradient(
+							120deg,
+							transparent 0%,
+							transparent 30%,
+							rgba(255, 255, 255, 0.4) 50%,
+							transparent 70%,
+							transparent 100%
+						);
+						background-size: 300% 100%;
+						animation: siteleads-seeker-shine 2s 3; /* including 2.5s wait each */
+						z-index: 10;
+					}
+				}
+			}
+		}
+	}
+
+	@keyframes siteleads-seeker-blink {
+		from,
+		50%,
+		to {
+			opacity: 1;
+		}
+
+		25%,
+		75% {
+			opacity: 0;
+		}
+	}
+
+	@keyframes siteleads-seeker-bounce {
+		from,
+		20%,
+		53%,
+		to {
+			animation-timing-function: cubic-bezier(0.215, 0.61, 0.355, 1);
+			transform: translate3d(0, 0, 0);
+		}
+
+		40%,
+		43% {
+			animation-timing-function: cubic-bezier(0.755, 0.05, 0.855, 0.06);
+			transform: translate3d(0, calc(-1 * var(--sl-base-fab-size) / 4), 0)
+				scaleY(1.1);
+		}
+
+		70% {
+			animation-timing-function: cubic-bezier(0.755, 0.05, 0.855, 0.06);
+			transform: translate3d(0, calc(-1 * var(--sl-base-fab-size) / 8), 0)
+				scaleY(1.05);
+		}
+
+		80% {
+			transition-timing-function: cubic-bezier(0.215, 0.61, 0.355, 1);
+			transform: translate3d(0, 0, 0) scaleY(0.95);
+		}
+
+		90% {
+			transform: translate3d(0, -4px, 0) scaleY(1.02);
+		}
+	}
+
+	@keyframes siteleads-seeker-pulse {
+		from {
+			transform: scale3d(1, 1, 1);
+		}
+
+		50% {
+			transform: scale3d(1.05, 1.05, 1.05);
+		}
+
+		to {
+			transform: scale3d(1, 1, 1);
+		}
+	}
+
+	@keyframes siteleads-seeker-shine {
+		0% {
+			background-position: right;
+		}
+	}
+
+	@keyframes siteleads-seeker-spin {
+		100% {
+			transform: rotate(360deg);
+		}
+	}
+
+	@keyframes siteleads-seeker-shockwave {
+		/* Active shockwave in first 33.33% of the cycle */
+		0% {
+			box-shadow: 0 0 0 0 var(--desktop-widget-color, #2362eb);
+		}
+		23.33% {
+			/* 70% of active portion */
+			box-shadow: 0 0 0 10px rgba(35, 98, 235, 0);
+		}
+		33.33% {
+			box-shadow: 0 0 0 0 rgba(35, 98, 235, 0);
+		}
+
+		/* Pause for remaining 66.67% */
+		100% {
+			box-shadow: 0 0 0 0 rgba(35, 98, 235, 0);
+		}
+	}
+
+	@keyframes siteleads-seeker-waggle {
+		20% {
+			transform: rotate3d(0, 0, 1, calc(3 * var(--base-angle, 5deg)));
+		}
+
+		40% {
+			transform: rotate3d(0, 0, 1, calc(-2 * var(--base-angle, 5deg)));
+		}
+
+		60% {
+			transform: rotate3d(0, 0, 1, calc(var(--base-angle, 5deg)));
+		}
+
+		80% {
+			transform: rotate3d(0, 0, 1, calc(-1 * var(--base-angle, 5deg)));
+		}
+
+		to {
+			transform: rotate3d(0, 0, 1, 0deg);
+		}
+	}
+
+	@keyframes sl-animate-show-window {
+		0% {
+			transform: translateY(
+				calc(var(--sl-base-fab-size) + var(--sl-fab-offset))
+			);
+			opacity: 0;
+		}
+
+		100% {
+			transform: translateY(0%);
+			opacity: 1;
+		}
+	}
+
+	@keyframes sl-animate-hide-window {
+		0% {
+			transform: translateY(0%);
+			opacity: 1;
+		}
+
+		100% {
+			--sl-hidden-position: calc(
+				var(--sl-base-fab-size) + var(--sl-fab-offset) + 0px
+			);
+			transform: translateY(
+				calc(var(--sl-base-fab-size) + var(--sl-fab-offset))
+			);
+			opacity: 0;
+		}
+	}
+
+	//#if PRO
+	.siteleads-widget[data-device="mobile"] {
+		@keyframes sl-expand-height {
+			0% {
+				transform: scaleY(0);
+				opacity: 0;
+			}
+
+			100% {
+				transform: scaleY(1);
+				opacity: 1;
+			}
+		}
+
+		@keyframes sl-collapse-height {
+			0% {
+				transform: scaleY(1);
+				opacity: 1;
+			}
+			100% {
+				transform: scaleY(0);
+				opacity: 0;
+			}
+		}
+	}
+
+	//#endif
+}

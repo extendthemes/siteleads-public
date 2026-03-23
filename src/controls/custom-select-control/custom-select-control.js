@@ -85,7 +85,6 @@ export default function CustomSelectControl({
 			const selectedElement = document.querySelector(
 				`[data-value="${selectedCountry.value}"]`
 			);
-			console.log('Scroll useEffect');
 			selectedElement?.scrollIntoView({ block: 'nearest' });
 		}
 	}, [isOpen, selectedCountry.value]);

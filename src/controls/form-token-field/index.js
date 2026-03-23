@@ -3,8 +3,9 @@ import {
 	BaseControl,
 	FormTokenField as WordpressFormTokenField,
 } from '@wordpress/components';
+import { __ } from '@wordpress/i18n';
 import _ from 'lodash';
-import { useDeepMemo, useDeepCallback } from '@site-leads/core';
+import { useDeepMemo, useDeepCallback } from '@siteleads/core';
 
 const FormTokenField = memo(
 	({ value = [], onChange, options = [], isPending = false, ...props }) => {
@@ -50,7 +51,7 @@ const FormTokenField = memo(
 			<WordpressFormTokenField
 				__experimentalAutoSelectFirstMatch
 				__experimentalExpandOnFocus
-				label="Choose items"
+				label={__('Choose items', 'siteleads')}
 				value={currentSelectedItems}
 				onChange={onChangeIndividualItems}
 				suggestions={labelsFromOptions}
@@ -63,8 +64,10 @@ const FormTokenField = memo(
 const EmptyControl = () => {
 	return (
 		<BaseControl>
-			<BaseControl.VisualLabel>Choose items</BaseControl.VisualLabel>
-			<div>No items</div>
+			<BaseControl.VisualLabel>
+				{__('Choose items', 'siteleads')}
+			</BaseControl.VisualLabel>
+			<div>{__('No items', 'siteleads')}</div>
 		</BaseControl>
 	);
 };
@@ -72,8 +75,10 @@ const EmptyControl = () => {
 const PendingControl = () => {
 	return (
 		<BaseControl>
-			<BaseControl.VisualLabel>Choose items</BaseControl.VisualLabel>
-			<div>Loading...</div>
+			<BaseControl.VisualLabel>
+				{__('Choose items', 'siteleads')}
+			</BaseControl.VisualLabel>
+			<div>{__('Loading…', 'siteleads')}</div>
 		</BaseControl>
 	);
 };

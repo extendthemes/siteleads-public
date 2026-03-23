@@ -2,8 +2,8 @@ import * as React from 'react';
 import useEmblaCarousel from 'embla-carousel-react';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 
-import { cn } from '@site-leads/shadcn-ui/lib/utils';
-import { Button } from '@site-leads/shadcn-ui/components/ui/button.jsx';
+import { cn } from '@siteleads/shadcn-ui/lib/utils';
+import { Button } from '@siteleads/shadcn-ui/components/ui/button.jsx';
 
 const CarouselContext = React.createContext(null);
 
@@ -96,7 +96,7 @@ const Carousel = React.forwardRef(
 			<CarouselContext.Provider
 				value={{
 					carouselRef,
-					api,
+					api: api,
 					opts,
 					orientation:
 						orientation ||

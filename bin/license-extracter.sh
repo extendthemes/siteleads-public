@@ -1,5 +1,4 @@
 #!/bin/bash
-# filepath: extract_licenses_advanced.sh
 
 # Check if required tools are available
 command -v jq >/dev/null 2>&1 || { echo "Error: jq is required but not installed. Install with: apt-get install jq"; exit 1; }

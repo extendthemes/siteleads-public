@@ -40,13 +40,41 @@ const getAssetPath = (path) => {
 	return `${window?.siteLeadsUtils?.plugin_url}/assets/` + path;
 };
 
+export const updateSearchParams = (params, navigate = false) => {
+	const searchParams = new URLSearchParams(window.location.search);
+	Object.entries(params).forEach(([key, value]) => {
+		if (value === null || value === undefined) {
+			searchParams.delete(key);
+		} else {
+			searchParams.set(key, value);
+		}
+	});
+	const newUrl = `${window.location.pathname}?${searchParams.toString()}`;
+
+	if (navigate) {
+		window.location = newUrl;
+		return;
+	}
+
+	history.pushState(null, '', newUrl);
+	return newUrl;
+};
+
 const updateSearchParam = (name, value) => {
 	if (!value) {
 		return;
 	}
 
+	updateSearchParams({ [name]: value });
+};
+
+const removeSearchParam = (name) => {
 	const params = new URLSearchParams(window.location.search);
-	params.set(name, value);
+	if (Array.isArray(name)) {
+		name.forEach((param) => params.delete(param));
+	} else {
+		params.delete(name);
+	}
 	const newUrl = `${window.location.pathname}?${params.toString()}`;
 	history.pushState(null, '', newUrl);
 };
@@ -54,13 +82,6 @@ const updateSearchParam = (name, value) => {
 const getSearchParam = (name) => {
 	const params = new URLSearchParams(window.location.search);
 	return params.get(name);
-};
-
-const removeSearchParam = (name) => {
-	const params = new URLSearchParams(window.location.search);
-	params.delete(name);
-	const newUrl = `${window.location.pathname}?${params.toString()}`;
-	history.pushState(null, '', newUrl);
 };
 
 const arraySwapItems = (items, newIndex, oldIndex) => {
@@ -72,6 +93,74 @@ const arraySwapItems = (items, newIndex, oldIndex) => {
 	return newItems;
 };
 
+const getAgentIds = (widgets_ = null) => {
+	const widgets = widgets_ || window.siteLeadsUtils.widgets;
+	const agentsData = Object.keys(widgets)
+		.map((widgetId) =>
+			widgets[widgetId].props.channels.aiAgent.chatbotData
+				? {
+						...widgets[widgetId].props.channels.aiAgent.chatbotData,
+						widgetId,
+				  }
+				: null
+		)
+		.filter(Boolean);
+
+	if (agentsData.length === 0) {
+		return [];
+	}
+
+	return Array.from(new Set(agentsData.map((agent) => agent.id))).filter(
+		Boolean
+	);
+};
+
+const getAgentsById = () => {
+	const widgets = window.siteLeadsUtils.widgets;
+	const agentsData = Object.keys(window.siteLeadsUtils.widgets)
+		.map((widgetId) =>
+			widgets[widgetId].props.channels.aiAgent.chatbotData
+				? {
+						...widgets[widgetId].props.channels.aiAgent.chatbotData,
+						widgetId,
+				  }
+				: null
+		)
+		.filter(Boolean);
+
+	if (agentsData.length === 0) {
+		return [];
+	}
+
+	const agentsById = {};
+
+	agentsData.forEach((agent) => {
+		if (!!agent?.id && !agentsById[agent.id]) {
+			agentsById[agent.id] = agent;
+		}
+	});
+
+	return agentsById;
+};
+
+const truncateText = (label, maxLength = 20) => {
+	let displayLabel = label;
+	const extMatch = label.match(/(\.[^\.]+)$/);
+	const ext = extMatch ? extMatch[1] : '';
+	const base = ext ? label.slice(0, -ext.length) : label;
+	if (base.length > maxLength) {
+		const len = maxLength - ext.length;
+		const first = Math.ceil(len * 0.5);
+		const last = Math.floor(len * 0.5);
+		displayLabel =
+			base.substring(0, first) +
+			'...' +
+			base.substring(base.length - last) +
+			ext;
+	}
+	return displayLabel;
+};
+
 export {
 	convertObjectsToArrays,
 	getAssetPath,
@@ -80,4 +169,7 @@ export {
 	removeSearchParam,
 	arraySwapItems,
 	getBackendData,
+	getAgentIds,
+	getAgentsById,
+	truncateText,
 };
