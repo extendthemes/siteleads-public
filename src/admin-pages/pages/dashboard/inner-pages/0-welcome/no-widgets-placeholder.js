@@ -9,9 +9,14 @@ import {
 } from '@siteleads/shadcn-ui/components/ui/card';
 import { Icon } from '@wordpress/components';
 import { AiAgentMessages } from '@siteleads/icons';
-import { Bot } from 'lucide-react';
+import { Bot, Crown } from 'lucide-react';
 import { Button } from '@siteleads/shadcn-ui/components/ui/button';
-import { getAssetPath, updateSearchParams } from '@siteleads/utils';
+import {
+	IS_AI_AVAILABLE,
+	getAssetPath,
+	updateSearchParams,
+} from '@siteleads/utils';
+import { getUpgradeUrl } from '@siteleads/admin-pages/components/pro-features/utils';
 import { usePageData, usePluginData } from '@siteleads/core';
 import { useState, useEffect } from '@wordpress/element';
 import { cn } from '@siteleads/shadcn-ui/lib/utils';
@@ -67,9 +72,13 @@ const flows = [
 				'siteleads'
 			),
 		],
-		buttonText: __('Start with AI Assistant', 'siteleads'),
+		// The AI Assistant is a PRO feature: in the free plugin the card links to the upgrade page.
+		buttonText: IS_AI_AVAILABLE
+			? __('Start with AI Assistant', 'siteleads')
+			: __('Get the AI Assistant with PRO', 'siteleads'),
 		icon: Bot,
 		isAgent: true,
+		isPro: !IS_AI_AVAILABLE,
 		color: '#2758E5',
 		bgImage: bgRightUrl,
 		bgClassName: 'left-100',
@@ -264,6 +273,12 @@ const NoWidgetsPlaceholder = ({ title = Title, onCreateAgent }) => {
 										/>
 									)}
 								</div>
+								{flow?.isPro && (
+									<span className="-mb-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#F3E8FF] text-[#7E22CE] text-xs font-semibold">
+										<Crown className="w-3 h-3" />
+										{__('PRO', 'siteleads')}
+									</span>
+								)}
 								<CardTitle
 									className="!text-2xl !font-[600]"
 									style={{ color: flow.color }}
@@ -292,21 +307,44 @@ const NoWidgetsPlaceholder = ({ title = Title, onCreateAgent }) => {
 								</CardDescription>
 							</CardHeader>
 							<CardFooter className="p-0 w-full justify-center mt-7 z-10">
-								<Button
-									size={'lg'}
-									style={{ backgroundColor: flow.color }}
-									onClick={() => {
-										if (flow.isAgent) {
-											setCreateAgentSource('external');
-											setIsCreateAgentModalOpen(true);
-											onCreateAgent?.();
-										} else {
-											onCreateWidget();
-										}
-									}}
-								>
-									{flow.buttonText}
-								</Button>
+								{flow?.isPro && (
+									<a
+										href={getUpgradeUrl(
+											'welcome_ai_assistant'
+										)}
+										target="_blank"
+										rel="noreferrer"
+									>
+										<Button
+											size={'lg'}
+											style={{
+												backgroundColor: flow.color,
+											}}
+										>
+											<Crown className="w-4 h-4" />
+											{flow.buttonText}
+										</Button>
+									</a>
+								)}
+								{!flow?.isPro && (
+									<Button
+										size={'lg'}
+										style={{ backgroundColor: flow.color }}
+										onClick={() => {
+											if (flow.isAgent) {
+												setCreateAgentSource(
+													'external'
+												);
+												setIsCreateAgentModalOpen(true);
+												onCreateAgent?.();
+											} else {
+												onCreateWidget();
+											}
+										}}
+									>
+										{flow.buttonText}
+									</Button>
+								)}
 							</CardFooter>
 						</Card>
 					))}

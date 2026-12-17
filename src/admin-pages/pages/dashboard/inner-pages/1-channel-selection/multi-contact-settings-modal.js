@@ -72,13 +72,8 @@ const MultiContactsSettingsModal = ({
 	};
 
 	const onOpenModal = () => {
-		// #if FREE
 		openProModal(PRO_FEATURES.channel_scheduling); // TODO: define what feature is required
-		//#endif
 
-		//#if PRO
-		setOpen(true);
-		//#endif
 	};
 
 	return (

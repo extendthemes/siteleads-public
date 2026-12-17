@@ -2,6 +2,10 @@
 
 namespace SiteLeads\Core;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 trait Singleton {
 
 	protected static $instance;

@@ -23,6 +23,7 @@ class Admin {
 
 	public function bootstrap() {
 		add_action( 'init', array( $this, 'registerPostType' ), 9 );
+
 		add_action( 'admin_enqueue_scripts', array( $this, 'loadGeneralAdminStyles' ) );
 
 		add_action( 'admin_menu', array( $this, 'addMenuPage' ) );
@@ -31,81 +32,19 @@ class Admin {
 		add_action( 'admin_init', array( $this, 'checkContentExistence' ) );
 		add_filter( 'admin_body_class', array( $this, 'addAdminBodyClass' ), 10, 1 );
 
+		add_filter( 'body_class', array( $this, 'addCustomizerPreviewClass' ) );
+
 		add_filter( 'plugin_row_meta', array( $this, 'addBuildNumberToInPluginsList' ), 10, 4 );
 
-		add_action( 'wp_ajax_check_wc_status', array( $this, 'check_wc_status' ) );
-		add_action( 'wp_ajax_nopriv_check_wc_status', array( $this, 'check_wc_status' ) );
-
 		add_action( 'admin_footer', array( $this, 'loadDialogContainer' ) );
-
-		$this->maybeRegisterWebsite();
 	}
 
-	public function maybeRegisterWebsite() {
-		if ( ! is_admin() ) {
-			return;
+	public function addCustomizerPreviewClass( $classes ) {
+		if ( is_customize_preview() ) {
+			$classes[] = 'siteleads-is-customizer-preview';
 		}
-
-		$apiKey = self::getApiKey();
-
-		if ( ! $apiKey ) {
-			return;
-		}
-
-		$option_key     = sprintf( 'sl_reg_%s', md5( $apiKey ) );
-		$site_url       = get_site_url();
-		$registered_url = get_option( $option_key, null );
-		if ( $site_url === $registered_url ) {
-			return;
-		}
-
-		$endpoint = SITELEADS_DASHBOARD_ROOT_URL . '/api/register-website';
-
-		$response = wp_remote_post(
-			$endpoint,
-			array(
-				'body'    => json_encode(
-					array(
-						'apiKey'  => $apiKey,
-						'siteUrl' => $site_url,
-					)
-				),
-				'headers' => array(
-					'Content-Type' => 'application/json',
-				),
-			)
-		);
-
-		if ( is_wp_error( $response ) ) {
-			return false;
-		}
-
-		$status_code = wp_remote_retrieve_response_code( $response );
-
-		if ( $status_code !== 200 ) {
-			return false;
-		}
-
-		update_option( $option_key, $site_url );
+		return $classes;
 	}
-
-	public function check_wc_status() {
-		if ( ! defined( 'DOING_AJAX' ) || ! DOING_AJAX ) {
-			wp_send_json_error( __( 'Invalid request.', 'siteleads' ) );
-
-			return;
-		}
-
-		$is_active = class_exists( 'WooCommerce' );
-		wp_send_json_success(
-			array(
-				'active' => $is_active,
-			)
-		);
-
-		wp_die();
-	}
-
 
 	public function checkContentExistence() {
 		if ( ! Utils::isSiteLeadsAdminPage() ) {
@@ -193,24 +132,10 @@ class Admin {
 		return $templates;
 	}
 
-	public static function getApiKey() {
-		$ai_key = get_option( 'siteleads_ai_api_key', null );
-		$ai_key = apply_filters( 'siteleads_get_ai_key', $ai_key );
-		return $ai_key;
-	}
-
-	public static function getApiKeyIdentifier() {
-		return get_option( 'siteleads_ai_key_identifier', '' );
-	}
-
-
-
 	public static function getBackendData() {
-		$ai_key = self::getApiKey();
-
 		$channelsIcons = array();
 
-		foreach ( Constants::$channels as $channel ) {
+		foreach ( Constants::getChannels() as $channel ) {
 			$channelsIcons[ $channel ] = Utils::getIconAsset( "channels-icons/{$channel}.svg" );
 		}
 
@@ -222,15 +147,15 @@ class Admin {
 			'admin_plugins_url'       => admin_url( 'plugins.php' ),
 			'bpaNonce'                => wp_create_nonce( 'bpa_wp_nonce' ),
 			'events_nonce'            => wp_create_nonce( 'events_nonce' ),
+			'preview_nonce'           => wp_create_nonce( Utils::PREVIEW_NONCE_ACTION ),
+			'isWooCommerceActive'     => class_exists( 'WooCommerce' ),
 			'showDebug'               => defined( '\SITELEADS_DEBUG' ) && \SITELEADS_DEBUG,
 			'siteLeadsDataPostType'   => Constants::$siteLeadsDataPostType,
-			'siteLeadsChatbotRootUrl' => SITELEADS_DASHBOARD_ROOT_URL,
-			'siteLeadsAIKey'          => $ai_key,
 			'timezone'                => wp_timezone()->getName(),
 			'upgrade_url'             => Utils::getWebsiteURL( 'upgrade' ),
 			'greetings_templates'     => static::loadGreetingTemplates(),
 			'channelsIcons'           => $channelsIcons,
-			'channelTypes'            => Constants::$channels,
+			'channelTypes'            => Constants::getChannels(),
 			'defaultWidgetTemplate'   => FCWidgetsManager::getDefaultWidgetTemplate(),
 		);
 
@@ -258,6 +183,7 @@ class Admin {
 	}
 
 	public function loadAdminScripts() {
+
 		if ( ! Utils::isSiteLeadsAdminPage() ) {
 			return;
 		}
@@ -312,17 +238,21 @@ class Admin {
 		}
 
 		$args = array(
-			'label'               => __( 'SiteLeads settings', 'siteleads' ),
-			'public'              => false,
-			'show_ui'             => false,
-			'show_in_rest'        => true,
-			'show_in_menu'        => false,
-			'show_in_nav_menus'   => false,
-			'rewrite'             => false,
-			'exclude_from_search' => true,
-			'publicly_queryable'  => false,
-			'rest_base'           => Constants::$siteLeadsDataPostType,
-			'capabilities'        => array(
+			'label'                 => __( 'SiteLeads settings', 'siteleads' ),
+			'public'                => false,
+			'show_ui'               => false,
+			'show_in_rest'          => true,
+			'show_in_menu'          => false,
+			'show_in_nav_menus'     => false,
+			'rewrite'               => false,
+			'exclude_from_search'   => true,
+			'publicly_queryable'    => false,
+			'rest_base'             => Constants::$siteLeadsDataPostType,
+			// Core skips the `read` capability below for published posts, which
+			// left the whole configuration readable over REST by anyone. The
+			// controller enforces it on every read.
+			'rest_controller_class' => SettingsRestController::class,
+			'capabilities'          => array(
 				'read'                   => 'edit_theme_options',
 				'create_posts'           => 'edit_theme_options',
 				'edit_posts'             => 'edit_theme_options',
@@ -331,7 +261,7 @@ class Admin {
 				'edit_others_posts'      => 'edit_theme_options',
 				'delete_others_posts'    => 'edit_theme_options',
 			),
-			'map_meta_cap'        => true,
+			'map_meta_cap'          => true,
 		);
 
 		register_post_type( Constants::$siteLeadsDataPostType, $args );
@@ -356,7 +286,8 @@ class Admin {
 				'#adminmenu  .toplevel_page_siteleads a[href*="siteleads-upgrade"] { color: #dab6fc !important; }' .
 				'#adminmenu  .toplevel_page_siteleads a.siteleads-upgrade-link { color: #dab6fc !important; }' .
 				'#adminmenu  .siteleads-upgrade-link-text{display flex;align-items:center;display: flex;gap: 4px;}' .
-				'#adminmenu  .siteleads-upgrade-link-text svg {width: 1.25em;height:1.25em;}'
+				'#adminmenu  .siteleads-upgrade-link-text svg {width: 1.25em;height:1.25em;}' .
+				'body:not(.admin-color-fresh) #adminmenu li.menu-top.toplevel_page_siteleads .wp-menu-image img { transition: none !important;opacity: 1;filter: unset; }'
 		);
 
 		add_submenu_page(
@@ -379,33 +310,6 @@ class Admin {
 
 		add_submenu_page(
 			'siteleads',
-			__( 'Messages', 'siteleads' ),
-			__( 'Messages', 'siteleads' ),
-			'manage_options',
-			'siteleads-messages',
-			array( $this, 'loadMessagesPage' )
-		);
-
-		add_submenu_page(
-			'siteleads',
-			__( 'Leads', 'siteleads' ),
-			__( 'Leads', 'siteleads' ),
-			'manage_options',
-			'siteleads-leads',
-			array( $this, 'loadManageLeadsPage' )
-		);
-
-		add_submenu_page(
-			'siteleads',
-			__( 'My Account', 'siteleads' ),
-			__( 'My Account', 'siteleads' ),
-			'manage_options',
-			'siteleads-my-account',
-			array( $this, 'loadMyAccountPage' )
-		);
-
-		add_submenu_page(
-			'siteleads',
 			__( 'Upgrade', 'siteleads' ),
 			sprintf(
 				'<span class="siteleads-upgrade-link-text"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-crown-icon lucide-crown"><path d="M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z"/><path d="M5 21h14"/></svg><span>%s</span></span>',
@@ -421,6 +325,9 @@ class Admin {
 		add_action(
 			'in_admin_header',
 			function () {
+				if ( ! current_user_can( 'manage_options' ) ) {
+					return;
+				}
 				?>
 				<script>
 					(function(props){
@@ -472,42 +379,6 @@ class Admin {
 		?>
 
 		<div id="siteleads-page" class="--siteleads-is-loading" data-page="analytics">
-			<div class="siteleads-container">
-				<div class="siteleads-loader"></div>
-			</div>
-		</div>
-
-		<?php
-	}
-
-	public function loadMessagesPage() {
-		?>
-
-		<div id="siteleads-page" class="--siteleads-is-loading" data-page="messages">
-			<div class="siteleads-container">
-				<div class="siteleads-loader"></div>
-			</div>
-		</div>
-
-		<?php
-	}
-
-	public function loadManageLeadsPage() {
-		?>
-
-		<div id="siteleads-page" class="--siteleads-is-loading" data-page="leads">
-			<div class="siteleads-container">
-				<div class="siteleads-loader"></div>
-			</div>
-		</div>
-
-		<?php
-	}
-
-	public function loadMyAccountPage() {
-		?>
-
-		<div id="siteleads-page" class="--siteleads-is-loading" data-page="my-account">
 			<div class="siteleads-container">
 				<div class="siteleads-loader"></div>
 			</div>

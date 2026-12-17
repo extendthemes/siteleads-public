@@ -1,14 +1,24 @@
-import { useState, useEffect } from '@wordpress/element';
+import { useState, useEffect, useMemo } from '@wordpress/element';
 import { useDataHelper } from '@siteleads/core';
 import { withErrorBoundary } from '@siteleads/admin-pages/components/error-boundery';
 import { Accordion } from '@siteleads/shadcn-ui/components/ui/accordion';
 import { SortableList } from '@siteleads/shadcn-ui/components/wrapped/sortable-list';
 import { useChannelSelectionContext } from '@siteleads/admin-pages/pages/dashboard/inner-pages/1-channel-selection/context';
 import SortableChannelItem from './sortable-channel-item';
+import { channelsList } from '@siteleads/admin-pages/pages/config';
 
 const SortableChannelsList = ({ toggleChannel }) => {
 	const { dataHelper } = useDataHelper();
-	const channelsOrder = dataHelper.getProp('channelsOrder');
+	const savedChannelsOrder = dataHelper.getProp('channelsOrder');
+	// Only the channels this plugin has: a widget saved with the AI Assistant keeps it in its
+	// order, but the free plugin has no AI Assistant channel.
+	const channelsOrder = useMemo(
+		() =>
+			savedChannelsOrder?.filter((channel) =>
+				channelsList.includes(channel)
+			),
+		[savedChannelsOrder]
+	);
 	const [channels, setChannels] = useState(null);
 	const { accordionsOpened, setAccordionsOpened } =
 		useChannelSelectionContext();

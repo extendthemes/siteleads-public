@@ -7,6 +7,7 @@ import { cn } from '@siteleads/shadcn-ui/lib/utils';
 import { Button } from '@siteleads/shadcn-ui/components/ui/button';
 import { channelIconsByName } from '@siteleads/admin-pages/pages/config';
 import { IconSwapAnimator, RobotIcon } from '@siteleads/icons';
+import { IS_AI_AVAILABLE } from '@siteleads/utils';
 
 const AddAgentCard = () => {
 	const {
@@ -17,7 +18,19 @@ const AddAgentCard = () => {
 	} = usePageData();
 	const { dataHelper } = useDataHelper();
 	const aiAgent = dataHelper.getProp('channels.aiAgent');
-	const hasAiAgent = !!aiAgent?.chatbotData?.id;
+	const hasAiAgent = IS_AI_AVAILABLE && !!aiAgent?.chatbotData?.id;
+
+	let pitch = __(
+		'Install for FREE and start capturing leads 24/7.',
+		'siteleads'
+	);
+	let addLabel = __('Add AI Assistant', 'siteleads');
+	// The AI Assistant is a PRO feature: the button opens the upgrade modal.
+	pitch = __(
+		'A PRO feature: answers your visitors and captures leads 24/7.',
+		'siteleads'
+	);
+	addLabel = __('Unlock with PRO', 'siteleads');
 
 	const removeAiAgent = () => {
 		dataHelper.setProp('channels.aiAgent.enabled', false);
@@ -97,10 +110,7 @@ const AddAgentCard = () => {
 											'Your AI Assistant is active and ready to engage visitors 24/7.',
 											'siteleads'
 									  )
-									: __(
-											'Install for FREE and start capturing leads 24/7.',
-											'siteleads'
-									  )}
+									: pitch}
 							</p>
 						</div>
 					</div>
@@ -133,7 +143,7 @@ const AddAgentCard = () => {
 								}
 							}}
 						>
-							{__('Add AI Assistant', 'siteleads')}
+							{addLabel}
 						</Button>
 					)}
 				</div>

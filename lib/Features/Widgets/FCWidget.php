@@ -2,14 +2,13 @@
 
 namespace SiteLeads\Features\Widgets;
 
-use IlluminateAgnostic\Arr\Support\Arr;
+use SiteLeads\Constants;
+use SiteLeads\Core\Arr;
 use SiteLeads\Core\DataHelper;
 use SiteLeads\Core\LodashBasic;
-use SiteLeads\Features\FCPreviewWidget;
 use SiteLeads\Features\Greetings\GreetingRenderer as GreetingsRenderer;
 use SiteLeads\Features\Widgets\Channels\Channel;
 use SiteLeads\Utils;
-use function _\uniq;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -40,95 +39,10 @@ class FCWidget extends DataHelper {
 	}
 
 	public function enqueue_google_font() {
-
-		if ( $this->hasActiveAgent() ) {
-			$prop_pairs = array(
-				array(
-					'header.fontSettings.family',
-					'header.fontSettings.weight',
-				),
-				array(
-					'container.fontSettings.family',
-					'container.fontSettings.weight',
-				),
-				array(
-					'footer.fontSettings.family',
-					'footer.fontSettings.weight',
-				),
-			);
-
-			$chatStyleComponent = array( 'styledComponent' => 'chat' );
-
-			foreach ( $prop_pairs as $pair ) {
-				$fontName   = $this->getStyle( $pair[0], null, $chatStyleComponent );
-				$fontWeight = $this->getStyle( $pair[1], '400', $chatStyleComponent );
-
-				if ( $fontName ) {
-					FCWidgets::require_google_font( $fontName, $fontWeight );
-				}
-			}
-		}
-
 		// Loop through channels and enqueue used custom fonts on Contact Settings
 		$this->enqueueFontsUsedByContacts();
 
 		$this->enqueueDesktopChatViewFonts();
-	}
-
-	function enqueue_chatbot_script() {
-		$previewMode     = $this->isPreviewMode();
-		$livePreviewMode = $this->isLivePreviewMode();
-
-		$isEnabled = $this->getProp( 'isEnabled' );
-		if ( $previewMode !== PREVIEW_MODE_ENABLED && $livePreviewMode !== PREVIEW_MODE_ENABLED && ! $isEnabled ) {
-			return;
-		}
-
-		if ( ! $this->hasActiveAgent() ) {
-			return;
-		}
-
-		$aiAgent = $this->getProp( 'channels.aiAgent' );
-		// aiAgent not enabled
-		if ( isset( $aiAgent['enabled'] ) && $aiAgent['enabled'] !== true ) {
-			return;
-		}
-
-		// chatbot not active
-		if ( isset( $aiAgent['chatbotData']['status'] ) && $aiAgent['chatbotData']['status'] !== 'active' ) {
-			return;
-		}
-
-		// no apiKey found
-		if ( ! isset( $aiAgent['chatbotData']['chatbot_apiKey'] ) || empty( $aiAgent['chatbotData']['chatbot_apiKey'] ) ) {
-			return;
-		}
-
-		$src = add_query_arg(
-			array(
-				'targetSelector' => rawurlencode( "[data-widget-id={$this->settingPath}] .siteleads-chatbot-container__wrapper" ),
-				'is_preview'     => $previewMode === PREVIEW_MODE_ENABLED ? 1 : 0,
-				'avatarName'     => rawurlencode( $this->getProp( 'channels.aiAgent.avatarName' ) ),
-				'widgetName'     => rawurlencode( $this->getProp( 'name' ) ),
-				'uid'            => FCWidgets::get_site_key(),
-				'token'          => Utils::generateWidgetJWT(),
-			),
-			SITELEADS_DASHBOARD_ROOT_URL . '/api/chat/' . $aiAgent['chatbotData']['chatbot_apiKey'] . '/wps'
-		);
-
-		$script_settings = array();
-
-		if ( $previewMode || $livePreviewMode ) {
-			$id              = Arr::get( $aiAgent, 'chatbotData.id' );
-			$script_settings = FCPreviewWidget::getAgentPreviewData( $id );
-			$script_key      = $aiAgent['chatbotData']['chatbot_apiKey'];
-
-			if ( ! empty( $script_settings ) ) {
-				FCWidgets::require_script_config( $this->settingPath, "sl_agent_data_{$script_key}", $script_settings );
-			}
-		}
-
-		FCWidgets::require_widget_script( $this->settingPath, $src );
 	}
 
 	public function getIsEnabled() {
@@ -147,62 +61,47 @@ class FCWidget extends DataHelper {
 		if ( empty( $this->getProp( 'activeChannels', array() ) ) ) {
 			return false;
 		}
-		if ( in_array( $this->device, $this->getProp( 'showOn', array() ), true ) === false ) {
-			return false;
-		}
 
 		return true;
 	}
 
+	/**
+	 * Utils::getPreviewedWidgetId() only returns an ID for authorized preview requests
+	 * (preview nonce + manage_options), so a public request is never in preview mode.
+	 */
 	public function isPreviewMode() {
-		if ( \is_user_logged_in() ) {
-			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- This is a preview request, we just check a boolean flag in the request to decide whether to use the transient data or not
-			$preview = isset( $_GET['siteleads-preview'] ) ? filter_var( sanitize_text_field( wp_unslash( $_GET['siteleads-preview'] ) ), FILTER_VALIDATE_BOOLEAN ) : false;
-			if ( $preview ) {
-				$widgetId = Utils::getPreviewedWidgetId();
+		$widgetId = Utils::getPreviewedWidgetId();
 
-				if ( $widgetId === false ) {
-					return PREVIEW_MODE_DISABLED;
-				}
-				if ( $widgetId === $this->settingPath ) {
-					$this->isPreview = true;
-
-					return PREVIEW_MODE_ENABLED;
-				} else {
-					return PREVIEW_MODE_ERROR;
-				}
-			}
+		if ( $widgetId === false ) {
+			return PREVIEW_MODE_DISABLED;
 		}
 
-		return PREVIEW_MODE_DISABLED;
+		if ( $widgetId === $this->settingPath ) {
+			$this->isPreview = true;
+
+			return PREVIEW_MODE_ENABLED;
+		}
+
+		return PREVIEW_MODE_ERROR;
 	}
 
+	/**
+	 * See isPreviewMode(): the same authorization applies to the live preview.
+	 */
 	public function isLivePreviewMode() {
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- This is a preview request, we just check a boolean flag in the request to decide whether to use the transient data or not
-		$preview = isset( $_GET['siteleads-live-preview'] ) ? filter_var( sanitize_text_field( wp_unslash( $_GET['siteleads-live-preview'] ) ), FILTER_VALIDATE_BOOLEAN ) : false;
-		if ( $preview ) {
-			$widgetId = Utils::getLivePreviewedWidgetId();
+		$widgetId = Utils::getLivePreviewedWidgetId();
 
-			if ( $widgetId === false ) {
-				return PREVIEW_MODE_DISABLED;
-			}
-			if ( $widgetId === $this->settingPath ) {
-				$this->isLivePreview = true;
-
-				return PREVIEW_MODE_ENABLED;
-			} else {
-				return PREVIEW_MODE_ERROR;
-			}
+		if ( $widgetId === false ) {
+			return PREVIEW_MODE_DISABLED;
 		}
 
-		return PREVIEW_MODE_DISABLED;
-	}
+		if ( $widgetId === $this->settingPath ) {
+			$this->isLivePreview = true;
 
-	public function chatOpenedByDefault() {
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- This is a preview request, we just check a boolean flag in the request to decide whether to use the transient data or not
-		$chatOpened = isset( $_GET['chat-opened-by-default'] ) ? filter_var( sanitize_text_field( wp_unslash( $_GET['chat-opened-by-default'] ) ), FILTER_VALIDATE_BOOLEAN ) : true;
+			return PREVIEW_MODE_ENABLED;
+		}
 
-		return $chatOpened;
+		return PREVIEW_MODE_ERROR;
 	}
 
 	public function canRenderWidget( $payload = null, $previewing = false ) {
@@ -216,14 +115,13 @@ class FCWidget extends DataHelper {
 			return true;
 		}
 
-		$showOnDevices = $this->getProp( 'showOn' );
-		$showOnDevices = in_array( $this->device, $showOnDevices ?: array() ) || $payload;
+		$showOnDevices = $this->getProp( 'showOn', array() );
+		$showOnDevices = in_array( $this->device, $showOnDevices ? $showOnDevices : array(), true );
 
 		$showWidget = apply_filters( 'siteleads_can_render_widget', $showOnDevices, $this, $payload );
 
 		return $showWidget;
 	}
-
 
 	public function printPlaceholder() {
 
@@ -247,13 +145,26 @@ class FCWidget extends DataHelper {
 
 			<?php $this->printSiteLeadsButton(); ?>
 
-			<?php $this->printChatbotContainer(); ?>
+			<?php
+			/**
+			 * Prints extra widget content, after the widget's channels and button.
+			 *
+			 * @param FCWidget $widget The widget.
+			 */
+			do_action( 'siteleads_widget_print_content_end', $this );
+			?>
 
 		</div>
 		<?php
 
 		$this->enqueue_google_font();
-		$this->enqueue_chatbot_script();
+
+		/**
+		 * Enqueue the fonts / scripts the widget's extra content needs.
+		 *
+		 * @param FCWidget $widget The widget.
+		 */
+		do_action( 'siteleads_widget_enqueue_assets', $this );
 	}
 
 	public function printGreeting() {
@@ -270,317 +181,6 @@ class FCWidget extends DataHelper {
 		GreetingsRenderer::render( $greeting_data, $this );
 	}
 
-
-
-	public function printChatbotContainer() {
-
-		if ( ! $this->hasActiveAgent() ) {
-			return;
-		}
-
-		$aiAgent           = $this->getProp( 'channels.aiAgent' );
-		$previewMode       = $this->isPreviewMode();
-		$livePreviewMode   = $this->isLivePreviewMode();
-		$hasAiAgent        = $this->hasActiveAgent();
-		$chatOpenByDefault = $this->chatOpenedByDefault();
-		if ( ! $hasAiAgent ) {
-			return;
-		}
-
-		// aiAgent not enabled
-		if ( $previewMode !== PREVIEW_MODE_ENABLED && $livePreviewMode !== PREVIEW_MODE_ENABLED && isset( $aiAgent['enabled'] ) && $aiAgent['enabled'] !== true ) {
-			return;
-		}
-
-		$wrapperStyles = array_merge(
-			$this->printChatThemePreset( true )
-		);
-
-		$wrapperStyles = Utils::convertStyleArrayToString( $wrapperStyles );
-
-		$shadowLevel = max( 1, (int) $this->getStyle( 'boxShadow', null, array( 'styledComponent' => 'icon' ) ) );
-
-		$chatbotClasses = array(
-			'siteleads-chatbot-container',
-			$previewMode === PREVIEW_MODE_ENABLED && $hasAiAgent && $chatOpenByDefault ? 'siteleads-chatbot-opened' : '',
-			'sl-shadow-' . $shadowLevel,
-		);
-
-		?>
-		<div style="<?php echo esc_attr( $this->printChatBotStyles() ); ?>"
-			class='<?php echo esc_attr( implode( ' ', $chatbotClasses ) ); ?>'>
-			<div class='siteleads-chatbot-container__wrapper' style="<?php echo esc_attr( $wrapperStyles ); ?>"></div>
-
-
-			<?php $this->printChatChannels(); ?>
-
-		</div>
-
-		<?php
-	}
-
-	public function printTermsOfUseNotice() {
-		//return; // Temporarily disabled
-
-		$hasAiAgent = $this->hasActiveAgent();
-		if ( ! $hasAiAgent ) {
-			return;
-		}
-
-		$termsOfUseText = esc_html__( 'By chatting, you agree with ', 'siteleads' );
-		$linkText       = esc_html__( 'AI terms of Use', 'siteleads' );
-		$termsOfUseLink = esc_url( 'https://openai.com/policies/row-terms-of-use/' );
-		?>
-		<div class='siteleads-chatbot-container__terms-of-use'
-			style="<?php echo esc_attr( $this->printChatThemePreset() ); ?>">
-			<div class="siteleads-chatbot-container__terms-of-use__text">
-				<?php echo wp_kses_post( $termsOfUseText ); ?>
-				<a href='<?php echo esc_url( $termsOfUseLink ); ?>' target='_blank' rel='noopener noreferrer'>
-					<?php echo esc_html( $linkText ); ?>
-				</a>
-			</div>
-			<button class="siteleads-chatbot-container__terms-of-use__hide-notice">
-				<span class="siteleads-chatbot-container__terms-of-use__hide-notice-icon"></span>
-			</button>
-		</div>
-		<?php
-	}
-
-	public function printChatChannels() {
-		$isTryingAgent             = $this->getProp( 'isTryingAgent' );
-		$isTryingAgentWithChannels = $this->getProp( 'isTryingAgentWithChannels' );
-		if ( $isTryingAgent && ! $isTryingAgentWithChannels ) {
-			return;
-		}
-
-		$popupView = $this->getProp( 'popupView' );
-
-		$isMobileSameAsDesktop = $this->device === 'mobile' && $popupView['mobile'] === 'same-as-desktop';
-		$isDesktopChatView     = $popupView['desktop'] === 'chat';
-		$isChatview            = $this->device === 'mobile' ? $isMobileSameAsDesktop && $isDesktopChatView : $isDesktopChatView;
-
-		if ( ! $isChatview ) {
-			return;
-		}
-
-		$channels = array_filter(
-			$this->channels,
-			function ( $channel ) {
-				$showOn = $this->getProp( "channels.{$channel->name}.showOn", array() );
-
-				if ( ! in_array( $this->device, $showOn ) ) {
-					return false;
-				}
-
-				return $channel->name !== 'aiAgent';
-			}
-		);
-
-		if ( count( $channels ) === 0 ) {
-			return;
-		}
-
-		?>
-		<div class='siteleads-chatbot-container__channels-wrapper'
-			style="<?php echo esc_attr( $this->printChatFooterStyles() ); ?>; --sl-carousel-items: <?php echo esc_attr( min( count( $channels ), 3 ) ); ?>; ">
-			<div class='siteleads-chatbot-container__channels'>
-				<div class='siteleads-chatbot-container__channel --siteleads-agent-channel' data-channel='aiAgent'>
-					<div class='siteleads-chatbot-container__channel-icon'>
-						<?php Utils::printIconAsset( 'channels-icons/aiAgent.svg' ); ?>
-					</div>
-					<div class='siteleads-chatbot-container__channel-name'
-						title="
-						<?php
-						echo esc_attr(
-							$this->getProp( 'channels.aiAgent.textOnHover', __( 'Chat', 'siteleads' ) )
-						);
-						?>
-						"
-					>
-						<?php
-						echo esc_html( $this->getProp( 'channels.aiAgent.textOnHover', __( 'Chat', 'siteleads' ) ) );
-						?>
-					</div>
-				</div>
-				<div class='siteleads-chatbot-container__channels-carousel-wrapper'>
-					<div class='siteleads-chatbot-container__channels-carousel'
-						data-items="<?php echo count( $channels ); ?>"
-						data-items-per-page="3" data-current="0">
-
-						<?php
-						foreach ( array_reverse( $channels ) as $channel ) {
-							$this->printSingleChatChannel( $channel->name );
-						}
-						?>
-
-					</div>
-				</div>
-			</div>
-			<div class='siteleads-chatbot-container__nav-buttons'>
-				<button data-direction="prev" disabled>
-					<?php Utils::printIconAsset( 'chevron-left.svg' ); ?>
-				</button>
-				<button data-direction="next" <?php echo count( $channels ) > 3 ? '' : 'disabled'; ?>>
-					<?php Utils::printIconAsset( 'chevron-left.svg' ); ?>
-				</button>
-			</div>
-		</div>
-
-
-		<?php
-	}
-
-	function printChatFooterStyles() {
-		$chatStyleComponent = array( 'styledComponent' => 'chat' );
-
-		$headerAvatarName = $this->getStyle( 'header.avatarName', null, $chatStyleComponent );
-		$footerIconsColor = $this->getStyle( 'footer.iconsColor', null, $chatStyleComponent );
-
-		$theme = array(
-			'--sl-channels-icon-color'                 => $footerIconsColor, // . 'CC', // 80% opacity
-			'--sl-footer-channels-text-and-icon-hover' => $headerAvatarName,
-			'--sl-footer-channels-background-hover'    => $headerAvatarName,
-			'--sl-nav-icon-color'                      => $footerIconsColor, // same as agent message text
-		);
-
-		return $this->convertStyleArrayToString( $theme );
-	}
-
-	public function printChatThemePreset( $returnAsArray = false ) {
-		$chatStyleComponent = array( 'styledComponent' => 'chat' );
-
-		// Avatar icon
-		$avatar_url = $this->getProp( 'channels.aiAgent.avatar.url' );
-
-		// Header
-		$headerBackground     = $this->getStyle( 'header.background', null, $chatStyleComponent );
-		$headerAvatarName     = $this->getStyle( 'header.avatarName', null, $chatStyleComponent );
-		$headerIconBackground = $this->getStyle( 'header.iconBackground', null, $chatStyleComponent );
-		$headerMinimizeIcon   = $this->getStyle( 'header.minimizeIcon', null, $chatStyleComponent );
-		$headerFontSettings   = $this->getStyle( 'header.fontSettings', null, $chatStyleComponent );
-
-		// Container
-		$containerBackground             = $this->getStyle( 'container.background', null, $chatStyleComponent );
-		$containerAgentMessageBackground = $this->getStyle( 'container.agentMessageBackground', null, $chatStyleComponent );
-		$containerAgentMessageText       = $this->getStyle( 'container.agentMessageText', null, $chatStyleComponent );
-		$containerUserMessageBackground  = $this->getStyle( 'container.userMessageBackground', null, $chatStyleComponent );
-		$containerUserMessageText        = $this->getStyle( 'container.userMessageText', null, $chatStyleComponent );
-		$containerFontSettings           = $this->getStyle( 'container.fontSettings', null, $chatStyleComponent );
-
-		// Footer
-		$footerFooterBackground = $this->getStyle( 'footer.background', null, $chatStyleComponent );
-		// $footerInputBorder      = $this->getStyle( 'footer.inputBorder', null, $chatStyleComponent );
-		$footerIconsColor   = $this->getStyle( 'footer.iconsColor', null, $chatStyleComponent );
-		$footerFontSettings = $this->getStyle( 'footer.fontSettings', null, $chatStyleComponent );
-
-		if ( empty( $avatar_url ) ) {
-			$icon = Utils::getIconAsset( 'channels-icons/aiAgent.svg' );
-
-			$icon = preg_replace( '/fill="[^"]*"/', 'fill="' . $headerBackground . '"', $icon );
-
-			// add more space around the icon by manipulating the viewBox attribute of the svg
-			$icon = preg_replace_callback(
-				'/viewBox="([^"]*)"/',
-				function ( $matches ) {
-
-					if ( ! is_array( $matches ) || count( $matches ) < 2 ) {
-						return $matches;
-					}
-
-					$viewBoxValues = explode( ' ', $matches[1] );
-					if ( count( $viewBoxValues ) === 4 ) {
-							$offset = 6;
-							$x      = floatval( $viewBoxValues[0] ) - $offset;
-							$y      = floatval( $viewBoxValues[1] ) - $offset;
-							$width  = floatval( $viewBoxValues[2] ) + 2 * $offset;
-							$height = floatval( $viewBoxValues[3] ) + 2 * $offset;
-
-							return 'viewBox="' . implode( ' ', array( $x, $y, $width, $height ) ) . '"';
-					}
-
-					return $matches[0];
-				},
-				$icon
-			);
-
-			$icon_base64 = base64_encode( $icon );
-			$avatar_url  = 'data:image/svg+xml;base64,' . $icon_base64;
-		}
-
-		$theme = array(
-			// Avatar icon
-			'--sl-header-avatar-image'                 => "url({$avatar_url})",
-
-			// Header Variables
-			'--sl-header-background'                   => $headerBackground,
-			'--sl-header-avatar-name'                  => $headerAvatarName,
-			'--sl-header-icon-background'              => $headerIconBackground,
-			'--sl-header-minimize-icon'                => $headerMinimizeIcon,
-			'--sl-header-font-family'                  => isset( $headerFontSettings['family'] ) ? $headerFontSettings['family'] : 'inherit',
-			'--sl-header-font-size'                    => isset( $headerFontSettings['size'] ) ? $headerFontSettings['size'] . 'px' : 'inherit',
-			'--sl-header-font-weight'                  => isset( $headerFontSettings['weight'] ) ? $headerFontSettings['weight'] : 'inherit',
-			'--sl-header-font-color'                   => isset( $headerFontSettings['color'] ) ? $headerFontSettings['color'] : 'inherit',
-
-			// Container Variables
-			'--sl-container-background'                => $containerBackground,
-			'--sl-container-agent-message-background'  => $containerAgentMessageBackground,
-			'--sl-container-agent-message-text'        => $containerAgentMessageText,
-			'--sl-container-user-message-background'   => $containerUserMessageBackground,
-			'--sl-container-user-message-text'         => $containerUserMessageText,
-			'--sl-container-font-family'               => isset( $containerFontSettings['family'] ) ? $containerFontSettings['family'] : 'inherit',
-			'--sl-container-font-size'                 => isset( $containerFontSettings['size'] ) ? $containerFontSettings['size'] . 'px' : 'inherit',
-			'--sl-container-font-weight'               => isset( $containerFontSettings['weight'] ) ? $containerFontSettings['weight'] : 'inherit',
-			'--sl-container-font-color'                => isset( $containerFontSettings['color'] ) ? $containerFontSettings['color'] : 'inherit',
-
-			// Footer Variables
-			'--sl-footer-background'                   => $footerFooterBackground,
-			'--sl-footer-icons-color'                  => $footerIconsColor,
-			// '--sl-footer-input-border'                 => $footerInputBorder,
-			'--sl-footer-font-family'                  => isset( $footerFontSettings['family'] ) ? $footerFontSettings['family'] : 'inherit',
-			'--sl-footer-font-size'                    => isset( $footerFontSettings['size'] ) ? $footerFontSettings['size'] . 'px' : 'inherit',
-			'--sl-footer-font-weight'                  => isset( $footerFontSettings['weight'] ) ? $footerFontSettings['weight'] : 'inherit',
-			'--sl-footer-font-color'                   => isset( $footerFontSettings['color'] ) ? $footerFontSettings['color'] : '#737373',
-
-			// Extra
-			'--sl-footer-channels-text-and-icon'       => $containerAgentMessageText . 'CC', // 80% opacity
-			'--sl-footer-channels-text-and-icon-hover' => $headerAvatarName, // 80% opacity
-			'--sl-footer-channels-background-hover'    => $headerAvatarName, // 10% opacity
-			'--sl-nav-icon-color'                      => $containerAgentMessageText, // same as agent message text
-		);
-
-		if ( $returnAsArray ) {
-			return $theme;
-		}
-
-		return $this->convertStyleArrayToString( $theme );
-	}
-
-	public function printChatBotStyles() {
-		$iconSize = $this->getProp( 'channelsBar.iconSize', 'medium' );
-
-		$iconSizeMap = array(
-			'small'  => '34px',
-			'medium' => '44px',
-			'large'  => '54px',
-		);
-		$fabSize     = isset( $iconSizeMap[ $iconSize ] ) ? $iconSizeMap[ $iconSize ] : '44px';
-
-		$styles = array(
-			'--sl-view-bar-base-height' => 'calc( ' . $fabSize . ' + 16px )',
-		);
-
-		$agentFontName = $this->getProp( 'channels.aiAgent.fontFamily' );
-		if ( $agentFontName ) {
-			$styles['font-family'] = $agentFontName;
-		}
-
-		$theme_presets = $this->printChatThemePreset( true );
-
-		$styles = array_merge( $styles, $theme_presets );
-
-		return $this->convertStyleArrayToString( $styles );
-	}
-
 	public function convertStyleArrayToString( $arr ) {
 		$vars = array();
 
@@ -589,38 +189,6 @@ class FCWidget extends DataHelper {
 		}
 
 		return implode( ';', $vars );
-	}
-
-
-	public function printSingleChatChannel( $slug ) {
-		$basePath   = "channels.{$slug}.children.0";
-		$svg        = Utils::getIconAsset( "channels-icons/{$slug}.svg" );
-		$attributes = $this->getLinkAttributes( $slug, $basePath, array(), true );
-		$showOn     = $this->getProp( "channels.{$slug}.showOn", array() );
-		$label      = $this->getProp( "channels.{$slug}.textOnHover", '' );
-
-		if ( ! in_array( $this->device, $showOn ) ) {
-			return false;
-		}
-
-		?>
-		<a class='siteleads-chatbot-container__channel' 
-		<?php
-		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- The attributes are generated internally and do not contain user input, so it is safe to output without escaping
-		echo $attributes ? $attributes : '';
-		?>
-		>
-			<div class='siteleads-chatbot-container__channel-icon'>
-				<?php
-				// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- The SVG content is generated internally and does not contain user input, so it is safe to output without escaping
-				echo $svg;
-				?>
-			</div>
-			<div class='siteleads-chatbot-container__channel-name' title="<?php echo esc_attr( $label ); ?>">
-				<?php echo esc_html( $label ); ?>
-			</div>
-		</a>
-		<?php
 	}
 
 	public function printWidgetClasses() {
@@ -699,22 +267,23 @@ class FCWidget extends DataHelper {
 		return $this->getProp( 'channels.aiAgent.chatbotData.id', null );
 	}
 
+	/**
+	 * Whether the widget has an AI Assistant to show. The AI Assistant is a PRO feature: the free
+	 * plugin never has one.
+	 *
+	 * @return bool
+	 */
 	public function hasActiveAgent() {
-
-		if ( ! $this->getWidgetId() ) {
-			return;
-		}
-
-		return isset( $this->channels['aiAgent'] );
+		return (bool) apply_filters( 'siteleads_widget_has_active_agent', false, $this );
 	}
 
 	public function printDataAttrs() {
 		$dataAttrs = array(
-			sprintf( 'data-widget-id="%s"', esc_attr( $this->settingPath ) ),
-			'data-init-state="true"',
+			'data-widget-id'  => $this->settingPath,
+			'data-init-state' => 'true',
 		);
 
-		$hideAfterFirstClick = esc_attr( $this->getProp( 'cta.showOptions' ) ) === 'hide-after-first-click';
+		$hideAfterFirstClick = $this->getProp( 'cta.showOptions' ) === 'hide-after-first-click';
 		$initialDelay        = $this->getProp( 'trigger.initialDelay' );
 		$onScroll            = $this->getProp( 'trigger.onScroll', array() );
 		$popupView           = $this->getProp( 'popupView' );
@@ -726,25 +295,24 @@ class FCWidget extends DataHelper {
 		if ( $this->device === 'mobile' && $viewValue === 'same-as-desktop' ) {
 			$viewValue = $popupView['desktop'];
 		}
-		$dataAttrs[] = sprintf( 'data-view="%s"', esc_attr( $viewValue ) );
-		$dataAttrs[] = sprintf( 'data-device="%s"', esc_attr( $this->device ) );
-		$dataAttrs[] = sprintf( 'data-has-agent="%s"', esc_attr( $hasAgent ) );
+		$dataAttrs['data-view']      = $viewValue;
+		$dataAttrs['data-device']    = $this->device;
+		$dataAttrs['data-has-agent'] = $hasAgent;
 
 		if ( $customTitle && $this->device === 'desktop' ) {
-			$dataAttrs[] = sprintf( 'data-custom-title="%s"', esc_attr( $customTitle ) );
+			$dataAttrs['data-custom-title'] = $customTitle;
 		}
 
 		if ( ! $this->isPreview ) {
 			if ( $hideAfterFirstClick ) {
-				$dataAttrs[] = sprintf( 'data-hide-after-first-click="%s"', esc_attr( $hideAfterFirstClick ) );
+				$dataAttrs['data-hide-after-first-click'] = $hideAfterFirstClick;
 			}
 			if ( isset( $initialDelay['enabled'] ) && $initialDelay['enabled'] && isset( $initialDelay['seconds'] ) ) {
-				$dataAttrs[] = sprintf( 'data-initial-delay="%d"', esc_attr( $initialDelay['seconds'] ) );
+				$dataAttrs['data-initial-delay'] = (int) $initialDelay['seconds'];
 			}
 
 			if ( isset( $onScroll['enabled'] ) && $onScroll['enabled'] && isset( $onScroll['percent'] ) && intVal( $onScroll['percent'] ) > 0 ) {
-				// $dataAttrs[] = "data-display-on-scroll={$onScroll['percent']}";
-				$dataAttrs[] = sprintf( 'data-display-on-scroll="%d"', esc_attr( $onScroll['percent'] ) );
+				$dataAttrs['data-display-on-scroll'] = (int) $onScroll['percent'];
 			}
 		}
 
@@ -756,10 +324,9 @@ class FCWidget extends DataHelper {
 			'--sl-fab-border-width' => $this->getStyle( 'borderWidth', 0, array( 'styledComponent' => 'icon' ) ) . 'px',
 		);
 
-		$dataAttrs[] = sprintf( 'style="%s"', esc_attr( $this->convertStyleArrayToString( $styles ) ) );
+		$dataAttrs['style'] = $this->convertStyleArrayToString( $styles );
 
-		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- dataAttrs is computed already with escaped values
-		echo implode( ' ', $dataAttrs );
+		Utils::printHtmlAttributes( $dataAttrs );
 	}
 
 	public function getInitialDelay() {
@@ -778,6 +345,11 @@ class FCWidget extends DataHelper {
 
 		foreach ( $channelsOrder as $channelSlug ) {
 			if ( ! in_array( $channelSlug, $activeChannels ) ) {
+				continue;
+			}
+
+			// Only the channels the plugin knows: the slug names the channel's icon file and settings.
+			if ( ! in_array( $channelSlug, Constants::getChannels(), true ) ) {
 				continue;
 			}
 
@@ -985,7 +557,6 @@ class FCWidget extends DataHelper {
 		// Deprecated, use action hook 'siteleads_render_channels_bar_view' instead.
 	}
 
-
 	public function renderCtaBarView() {
 		// Deprecated, use action hook 'siteleads_render_cta_bar_view' instead.
 	}
@@ -1006,9 +577,6 @@ class FCWidget extends DataHelper {
 
 		return true;
 	}
-
-
-
 
 	// public function shouldDontShowOnPage() {
 	//  $rules = $this->getProp( 'showOnPages.rules.dontShowOn', array() );
@@ -1152,24 +720,11 @@ class FCWidget extends DataHelper {
 		$attributes = array_merge( $default_attributes, $attributes );
 
 		if ( $as_string ) {
-			$attrs = array();
-
-			foreach ( $attributes as $key => $value ) {
-
-				if ( $value === 'javascript:void(0);' ) {
-					$attrs[] = $key . '="javascript:void(0);"';
-					continue;
-				}
-
-				$attrs[] = $key . '="' . esc_attr( $value ) . '"';
-			}
-
-			return implode( ' ', $attrs );
+			return Utils::htmlAttributesToString( $attributes );
 		}
 
 		return $attributes;
 	}
-
 
 	public function printSiteLeadsButton() {
 		if ( count( $this->channels ) < 2 ) {
@@ -1329,8 +884,7 @@ class FCWidget extends DataHelper {
 
 		$svg = Utils::getIconAsset( 'widget-icons/' . $type . '.svg' );
 
-		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $svg is a trusted value coming from our assets
-		printf( '<span class="siteleads-widget-svg-wrapper">%s</span>', $svg );
+		printf( '<span class="siteleads-widget-svg-wrapper">%s</span>', wp_kses( $svg, Utils::getIconAllowedHtml() ) );
 	}
 
 	public static function createFromTemplate( $params = array() ) {
@@ -1350,7 +904,7 @@ class FCWidget extends DataHelper {
 		$currentData = static::getDataFromDatabase();
 		$ids         = LodashBasic::get( $currentData, 'widgets.props.ids', array() );
 		$ids[]       = $newId;
-		$ids         = uniq( $ids );
+		$ids         = array_unique( $ids );
 		$newData     = LodashBasic::mergeSkipSeqArray( $currentData, $changes );
 
 		LodashBasic::set( $newData, 'widgets.props.ids', $ids );

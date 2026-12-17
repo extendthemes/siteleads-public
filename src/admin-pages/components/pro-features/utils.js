@@ -1,5 +1,6 @@
 import { getAssetPath } from '@siteleads/utils';
 import { __ } from '@wordpress/i18n';
+import { addQueryArgs } from '@wordpress/url';
 import {
 	Palette,
 	ChartSpline,
@@ -7,6 +8,10 @@ import {
 	Laugh,
 	Smartphone,
 	LocateFixed,
+	Bot,
+	UserCheck,
+	MessagesSquare,
+	BookOpen,
 } from 'lucide-react';
 
 const schedulingGeneral = {
@@ -54,6 +59,54 @@ export const generalBenefits = [
 ];
 
 export const PRO_FEATURES = {
+	ai_assistant: {
+		feature: 'ai_assistant',
+		headline: __('The AI Assistant is available in SiteLeads PRO', 'siteleads'),
+		message: __(
+			"Add an AI Assistant to your widget. It learns your website, answers visitors' questions 24/7, and collects their contact details so no lead slips away, even while you sleep.",
+			'siteleads'
+		),
+		secondaryButtonLabel: __('Maybe later', 'siteleads'),
+		imageUrl: getAssetPath('images/backgrounds/agents-more-messages.webp'),
+		leftColumnWidth: '496px',
+		modalWidth: '1032px',
+		modalHeight: 'unset',
+		featureBenefits: [
+			{
+				text: __(
+					'Answers visitors 24/7, trained on your website',
+					'siteleads'
+				),
+				icon: Bot,
+			},
+			{
+				text: __(
+					'Qualifies visitors and captures their contact details',
+					'siteleads'
+				),
+				icon: UserCheck,
+			},
+			{
+				text: __(
+					'Every conversation and lead in your dashboard',
+					'siteleads'
+				),
+				icon: MessagesSquare,
+			},
+			{
+				text: __(
+					'Learns from your pages, documents and FAQs',
+					'siteleads'
+				),
+				icon: BookOpen,
+			},
+			{
+				text: __('Matches your widget colors and style', 'siteleads'),
+				icon: Palette,
+			},
+		],
+	},
+
 	widgets_add_more: {
 		feature: 'widgets_add_more',
 		headline: __('Upgrade to PRO to run multiple widgets', 'siteleads'),
@@ -240,78 +293,7 @@ export const PRO_FEATURES = {
 		secondaryButtonLabel: __('Show globally', 'siteleads'),
 	},
 
-	agent_add_more_links: {
-		feature: 'agent_add_more_links',
-		headline: __(
-			'Upgrade to PRO for more knowledge base space',
-			'siteleads'
-		),
-		message: __(
-			'The more your AI Assistant knows about your business, the better it converts visitors into leads.',
-			'siteleads'
-		),
-		secondaryButtonLabel: __('Stick to 30 pages', 'siteleads'),
-		imageUrl: getAssetPath('images/backgrounds/agents-more-knowledge.webp'),
-		leftColumnWidth: '518px',
-		modalWidth: '1064px',
-		modalHeight: 'unset',
-	},
-
-	agent_add_files: {
-		feature: 'agent_add_files',
-		headline: __('Train AI on Your Business Documents', 'siteleads'),
-		message: __(
-			"Don't limit your AI to just web pages. Upgrade to Pro to upload PDFs, manuals, and internal docs so your AI can provide expert-level support based on your private business data.",
-			'siteleads'
-		),
-		secondaryButtonLabel: __('Use website links only', 'siteleads'),
-	},
-
-	agent_character_limits: {
-		feature: 'agent_character_limits',
-		headline: __(
-			'Upgrade to PRO for more knowledge base space',
-			'siteleads'
-		),
-		message: __(
-			'The more your AI Assistant knows about your business, the better it converts visitors into leads.',
-			'siteleads'
-		),
-		secondaryButtonLabel: __('Manage current training', 'siteleads'),
-		imageUrl: getAssetPath(
-			'images/backgrounds/agents-character-limit.webp'
-		),
-		leftColumnWidth: '518px',
-		modalWidth: '1064px',
-	},
-
-	agent_extra_leads_limit_reached: {
-		feature: 'agent_extra_leads_limit_reached',
-		headline: __('Unlock all leads with SiteLeads PRO', 'siteleads'),
-		///* translators: %s: number of leads */
-		message: __(
-			'Your widget is working! Remove the lead limit so every contact detail your AI captures gets a follow-up.',
-			'siteleads'
-		),
-		secondaryButtonLabel: __('View current leads', 'siteleads'),
-		imageUrl: getAssetPath('images/backgrounds/agents-more-leads.webp'),
-		leftColumnWidth: '496px',
-		modalWidth: '1032px',
-	},
-
-	agent_extra_messages_limit_reached: {
-		feature: 'agent_extra_messages_limit_reached',
-		headline: __('Get more messages with SiteLeads PRO', 'siteleads'),
-		///* translators: %s: number of leads */
-		message: __(
-			`Your AI Assistant is having conversations. Don't let a monthly limit cut them short before visitors become leads.`,
-			'siteleads'
-		),
-		secondaryButtonLabel: __('View conversation history', 'siteleads'),
-		imageUrl: getAssetPath('images/backgrounds/agents-more-messages.webp'),
-		leftColumnWidth: '496px',
-		modalWidth: '1032px',
-	},
+	// The AI Assistant is a PRO feature: its limits only exist in PRO.
 
 	////custom/////
 
@@ -429,43 +411,6 @@ export const PRO_FEATURES = {
 		],
 	},
 
-	agents_add_more: {
-		feature: 'agents_add_more',
-		headline: __(
-			'Upgrade to PRO to create multiple AI Assistants',
-			'siteleads'
-		),
-		message: __(
-			'The more targeted your AI, the better it converts. Create specialized assistants for different parts of your website.',
-			'siteleads'
-		),
-		secondaryButtonLabel: __('Keep current agent', 'siteleads'),
-		imageUrl: getAssetPath(
-			'images/backgrounds/welcome-add-multiple-agents.webp'
-		),
-		leftColumnWidth: '513px',
-		modalWidth: '1033px',
-		benefits: [
-			{
-				text: __(
-					'Build specialized agents for different products or services',
-					'siteleads'
-				),
-			},
-			{
-				text: __(
-					'Provide accurate answers that keep visitors engaged',
-					'siteleads'
-				),
-			},
-			{
-				text: __(
-					'Convert more visitors by matching agent expertise to page content',
-					'siteleads'
-				),
-			},
-		],
-	},
 
 	// widget_day_scheduling: {
 	// 	feature: 'widget_day_scheduling',
@@ -524,13 +469,16 @@ export const defaultUpgradeToProModalProps = {
 	benefitsLabel: __('More in PRO', 'siteleads'),
 };
 
-export const getUpgradeUrl = (feature = null) => {
+export const getUpgradeUrl = (feature = null, otherArgs = {}) => {
 	if (window.siteLeadsUtils && window.siteLeadsUtils.upgrade_url) {
-		const url = new URL(window.siteLeadsUtils.upgrade_url);
-		if (feature) {
-			url.searchParams.append('feature', feature);
-		}
-		return url.toString();
+		return addQueryArgs(
+			window.siteLeadsUtils.upgrade_url,
+			feature
+				? { ...otherArgs, utm_source: feature }
+				: {
+						...otherArgs,
+				  }
+		);
 	}
 	return '';
 };

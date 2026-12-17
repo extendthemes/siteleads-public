@@ -305,47 +305,6 @@
 		}
 
 		&[data-device="mobile"] {
-			// #if PRO
-
-			& > .siteleads-channels-bar[data-channels-bar-type="continuous"] {
-				.siteleads-channel__wrapper {
-					outline: none !important;
-					box-shadow: none !important;
-				}
-
-				.siteleads-channel__wrapper:has(
-						.siteleads-contact-launcher[data-is-open="true"]
-					) {
-					box-shadow: inset 0 0 48px rgba(0, 0, 0, 0.2) !important;
-				}
-
-				.siteleads-channel__wrapper:has(
-						.siteleads-contact-launcher[data-is-open="true"]
-					) {
-					box-shadow: inset 0 0 48px rgba(0, 0, 0, 0.2) !important;
-				}
-			}
-
-			& > .siteleads-channels-bar[data-channels-bar-type="dots"] {
-				background-color: transparent !important;
-				box-shadow: none !important;
-				padding-bottom: 10px;
-
-				&[data-use-channel-color="false"] {
-					.siteleads-channel__wrapper {
-						--sl-icon-color: var(--sl-channels-bar-bg) !important;
-						--sl-channels-background: var(
-							--sl-channels-bar-bg
-						) !important;
-					}
-				}
-			}
-
-			.siteleads-contact-launcher {
-				z-index: 10000;
-			}
-
-			//#endif
 
 			&:has(.siteleads-chatbot-opened) {
 				.siteleads-channel__wrapper:has(.siteleads-channel__aiAgent) {

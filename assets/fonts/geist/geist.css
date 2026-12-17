@@ -1,0 +1,11 @@
+/*
+ * Geist, the default font of the SiteLeads widget, bundled with the plugin so the widget makes no
+ * request to Google Fonts for it. Geist 1.10.0 by Vercel, SIL Open Font License 1.1 (OFL.txt).
+ */
+@font-face {
+	font-family: "Geist";
+	font-style: normal;
+	font-weight: 100 900;
+	font-display: swap;
+	src: url("Geist-Variable.woff2") format("woff2");
+}

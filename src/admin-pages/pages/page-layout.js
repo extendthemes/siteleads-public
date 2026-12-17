@@ -4,10 +4,10 @@ import {
 	usePluginData,
 } from '@siteleads/core';
 import { FeatureContentHeader } from '@siteleads/features/feature-content-header';
-import CreateAgentModal from '@siteleads/admin-pages/components/create-agent-modal';
 import { LoaderCircle } from 'lucide-react';
 import { useState, useEffect } from '@wordpress/element';
 import { getSearchParam } from '@siteleads/utils';
+import { addQueryArgs } from '@wordpress/url';
 import InnerHeader from '@siteleads/admin-pages/components/inner-header';
 import { ValidationContextWrapper } from '@siteleads/admin-pages/pages/context';
 import { DebugComponent } from '../components/debug-component';
@@ -100,11 +100,18 @@ function PageLayout({ useCustomHeader = false, parentPage, useTabs = false }) {
 								<iframe
 									title={'siteleads-preview-widget'}
 									className={'siteleads-iframe-preview z-10'}
-									src={`${
-										window.siteLeadsUtils.base_url
-									}?siteleads-preview=true&widgetId=${currentWidgetId}&refreshHash=${refreshHash}&action=${getSearchParam(
-										'action'
-									)}`}
+									src={addQueryArgs(
+										window.siteLeadsUtils.base_url,
+										{
+											'siteleads-preview': true,
+											'siteleads-preview-nonce':
+												window.siteLeadsUtils
+													.preview_nonce,
+											widgetId: currentWidgetId,
+											refreshHash,
+											action: getSearchParam('action'),
+										}
+									)}
 									style={{
 										width: '100%',
 										//maxWidth: '1400px',
@@ -121,7 +128,8 @@ function PageLayout({ useCustomHeader = false, parentPage, useTabs = false }) {
 					</div>
 				)}
 
-				<CreateAgentModal />
+				{
+				}
 
 				<DebugComponent />
 			</ValidationContextWrapper>

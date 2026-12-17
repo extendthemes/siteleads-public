@@ -9,48 +9,6 @@ import {
 } from './utils';
 
 (function () {
-	//#if PRO
-	const displayOnScrollPercentReached = (widget, scrollThreshold = 50) => {
-		// Implementation for scroll percent reached trigger
-
-		const triggerOnScrollReached = () => {
-			const scrollPercent = getScrollPercent();
-			if (scrollPercent >= scrollThreshold) {
-				// remove the scroll attribute to avoid retriggering
-				removeDisplayWidgetData(widget);
-
-				// Update triggered widgets data for DATA_DISPLAY_ON_SCROLL
-				const widgetId = widget.getAttribute('data-widget-id');
-				setWidgetAsTriggeredForType(widgetId, DATA_DISPLAY_ON_SCROLL);
-
-				// Remove event after triggering
-				window.removeEventListener('scroll', triggerOnScrollReached);
-			}
-		};
-
-		window.addEventListener('scroll', triggerOnScrollReached);
-	};
-
-	const initDisplayOnScrollPercentReached = () => {
-		clearAlreadyTriggeredWidgetsForType(DATA_DISPLAY_ON_SCROLL);
-
-		const widgets = document.querySelectorAll(
-			'.siteleads-widget[data-display-on-scroll]'
-		);
-		if (!widgets) {
-			return;
-		}
-
-		widgets?.forEach((widget) => {
-			const percent = parseInt(
-				widget.getAttribute(DATA_DISPLAY_ON_SCROLL)
-			);
-
-			displayOnScrollPercentReached(widget, percent);
-		});
-	};
-
-	//#endif
 
 	const clearAlreadyTriggeredWidgetsForType = (type) => {
 		const widgets = document.querySelectorAll('.siteleads-widget');
@@ -99,9 +57,6 @@ import {
 
 	const init = () => {
 		initInitialDelay();
-		//#if PRO
-		initDisplayOnScrollPercentReached();
-		//#endif
 	};
 
 	onWidgetsInitialized(() => {

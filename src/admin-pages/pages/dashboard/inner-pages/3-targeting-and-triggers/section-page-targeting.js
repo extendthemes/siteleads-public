@@ -1,9 +1,6 @@
 import { __ } from '@wordpress/i18n';
 import { ProFeature } from '@siteleads/admin-pages/components/pro-feature';
 
-//#if PRO
-import ShowOnPageRules from './components/show-on-page-rules';
-//#endif
 
 import TriggerCard from './components/trigger-card';
 import { useDataHelper } from '@siteleads/core';
@@ -44,9 +41,6 @@ const SectionPageTargeting = () => {
 			}
 		>
 			{
-				//#if PRO
-				showOnPagesEnabled && <ShowOnPageRules />
-				//#endif
 			}
 			{showErrors && <ErrorListMessages errors={pageErrors} />}
 		</TriggerCard>

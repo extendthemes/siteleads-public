@@ -41,19 +41,19 @@ class FCAnalytics extends DataHelper {
 		);
 
 		if ( ! in_array( $event_type, $valid_event_types, true ) ) {
-			throw new \Exception( __( 'Invalid event_type parameter.', 'siteleads' ) );
+			throw new \Exception( esc_html__( 'Invalid event_type parameter.', 'siteleads' ) );
 		}
 	}
 
 	private function track_validate_widget_id( $widget_id ) {
 		if ( empty( $widget_id ) ) {
-			throw new \Exception( __( 'Missing widget_id parameter.', 'siteleads' ) );
+			throw new \Exception( esc_html__( 'Missing widget_id parameter.', 'siteleads' ) );
 		}
 
 		$ids = FCWidgets::getInstance()->getWidgetIds();
 
 		if ( ! in_array( $widget_id, $ids, true ) ) {
-			throw new \Exception( __( 'Invalid widget_id parameter.', 'siteleads' ) );
+			throw new \Exception( esc_html__( 'Invalid widget_id parameter.', 'siteleads' ) );
 		}
 	}
 
@@ -65,7 +65,7 @@ class FCAnalytics extends DataHelper {
 		$ids = FCWidgets::getInstance()->getAgentIds();
 
 		if ( intval( $agent_id ) && ! in_array( intval( $agent_id ), $ids, true ) ) {
-			throw new \Exception( __( 'Invalid agent_id parameter.', 'siteleads' ) );
+			throw new \Exception( esc_html__( 'Invalid agent_id parameter.', 'siteleads' ) );
 		}
 	}
 
@@ -76,7 +76,7 @@ class FCAnalytics extends DataHelper {
 		}
 
 		if ( ! in_array( $channel, Constants::$channels, true ) ) {
-			throw new \Exception( __( 'Invalid channel parameter.', 'siteleads' ) );
+			throw new \Exception( esc_html__( 'Invalid channel parameter.', 'siteleads' ) );
 		}
 	}
 
@@ -85,17 +85,17 @@ class FCAnalytics extends DataHelper {
 		$channels_array = json_decode( $channels, true );
 
 		if ( json_last_error() !== JSON_ERROR_NONE ) {
-			throw new \Exception( __( 'Invalid channels parameter: not a valid JSON string.', 'siteleads' ) );
+			throw new \Exception( esc_html__( 'Invalid channels parameter: not a valid JSON string.', 'siteleads' ) );
 		}
 
 		if ( ! is_array( $channels_array ) ) {
-			throw new \Exception( __( 'Invalid channels parameter: expected a JSON array.', 'siteleads' ) );
+			throw new \Exception( esc_html__( 'Invalid channels parameter: expected a JSON array.', 'siteleads' ) );
 		}
 
 		foreach ( $channels_array as $channel ) {
 			if ( ! in_array( $channel, Constants::$channels, true ) ) {
 				// translators: %s is the invalid channel name that was passed in the request.
-				throw new \Exception( sprintf( __( 'Invalid channel in channels list: %s', 'siteleads' ), esc_html( $channel ) ) );
+				throw new \Exception( sprintf( esc_html__( 'Invalid channel in channels list: %s', 'siteleads' ), esc_html( $channel ) ) );
 			}
 		}
 	}
@@ -103,24 +103,24 @@ class FCAnalytics extends DataHelper {
 	public function track_validate_visitor_id( $visitor_id ) {
 		// visitor_id is optional, but if provided, it should be a valid UUIDv4
 		if ( ! empty( $visitor_id ) && ! wp_is_uuid( $visitor_id, 4 ) ) {
-			throw new \Exception( __( 'Invalid visitor_id parameter: must be a valid UUIDv4 string.', 'siteleads' ) );
+			throw new \Exception( esc_html__( 'Invalid visitor_id parameter: must be a valid UUIDv4 string.', 'siteleads' ) );
 		}
 	}
 
 	public function track_validate_has_parent_widget( $has_parent_widget ) {
 		if ( ! in_array( $has_parent_widget, array( '0', '1' ), true ) ) {
-			throw new \Exception( __( 'Invalid has_parent_widget parameter: must be "0" or "1".', 'siteleads' ) );
+			throw new \Exception( esc_html__( 'Invalid has_parent_widget parameter: must be 0 or 1.', 'siteleads' ) );
 		}
 	}
 
 	public function track_validate_page_url( $page_url ) {
 		if ( ! empty( $page_url ) && ! filter_var( $page_url, FILTER_VALIDATE_URL ) ) {
-			throw new \Exception( __( 'Invalid page_url parameter: must be a valid URL.', 'siteleads' ) );
+			throw new \Exception( esc_html__( 'Invalid page_url parameter: must be a valid URL.', 'siteleads' ) );
 		}
 
 		// if page is not from this wp instance, reject it
 		if ( ! empty( $page_url ) && strpos( $page_url, home_url() ) !== 0 ) {
-			throw new \Exception( __( 'Invalid page_url parameter: URL must be from the same domain as the WordPress site.', 'siteleads' ) );
+			throw new \Exception( esc_html__( 'Invalid page_url parameter: URL must be from the same domain as the WordPress site.', 'siteleads' ) );
 		}
 	}
 
@@ -150,7 +150,7 @@ class FCAnalytics extends DataHelper {
 			$page_url          = isset( $_POST['page_url'] ) ? esc_url_raw( wp_unslash( $_POST['page_url'] ) ) : '';
 
 			if ( empty( $event_type ) ) {
-				throw new \Exception( __( 'Missing event_type parameter.', 'siteleads' ) );
+				throw new \Exception( esc_html__( 'Missing event_type parameter.', 'siteleads' ) );
 			}
 
 			if ( ! $visitor_id ) {

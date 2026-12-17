@@ -35,25 +35,7 @@ export const closeAllContactLaunchers = (skipChannel = '') => {
 };
 
 export const reopenCtaBarIfInView = () => {
-	// #if PRO
-	const childCounter =
-		document.querySelector('.siteleads-cta-bar__menu-content')
-			?.childElementCount || -1;
-
-	if (childCounter === 1) {
-		return;
-	}
-	const ctaBar = document.querySelector('.siteleads-cta-bar');
-
-	if (ctaBar && ctaBar.getAttribute('data-cta-menu') === 'false') {
-		console.log('reopening cta bar');
-		setTimeout(() => {
-			ctaBar.setAttribute('data-cta-menu', 'open');
-		}, 0);
-	}
-	// #else
 	// No action needed in free version
-	// #endif
 };
 
 (function () {
@@ -111,12 +93,6 @@ export const reopenCtaBarIfInView = () => {
 					return;
 				}
 
-				// #if PRO
-				const ctaBar = document.querySelector('.siteleads-cta-bar');
-				if (ctaBar) {
-					ctaBar.setAttribute('data-cta-menu', false);
-				}
-				// #endif
 
 				closeAllContactLaunchers(launcher.getAttribute('data-channel'));
 				//this also closes the chatbot if open

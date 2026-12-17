@@ -1,9 +1,5 @@
 import { withErrorBoundary } from '@siteleads/admin-pages/components/error-boundery';
-import { openProModal } from '@siteleads/admin-pages/components/pro-features/pro-modal';
-import {
-	getUpgradeUrl,
-	PRO_FEATURES,
-} from '@siteleads/admin-pages/components/pro-features/utils';
+import { getUpgradeUrl } from '@siteleads/admin-pages/components/pro-features/utils';
 import { channelIconsByName } from '@siteleads/admin-pages/pages/config';
 import { usePageData, usePluginData } from '@siteleads/core';
 import { IconSwapAnimator, RobotIcon } from '@siteleads/icons';
@@ -14,28 +10,14 @@ import { __ } from '@wordpress/i18n';
 import { BotIcon, CheckCircle2, Crown, XIcon } from 'lucide-react';
 
 const ProCards = () => {
-	const {
-		setIsCreateAgentModalOpen,
-		setCreateAgentSource,
-		setCurrentWidgetId,
-	} = usePageData();
+	const { setIsCreateAgentModalOpen, setCreateAgentSource } = usePageData();
 	const [showUpgrade, setShowUpgrade] = useState(true);
 	const [showAddAIAgent, setShowAddAIAgent] = useState(true);
 
-	const { hasAgents, firstWidgetId } = usePluginData();
+	const { hasAgents } = usePluginData();
 
+	// In the free plugin this opens the upgrade modal ( see usePageData ).
 	const onAddAIAgent = () => {
-		if (hasAgents) {
-			return openProModal(PRO_FEATURES.agents_add_more);
-		}
-
-		if (firstWidgetId) {
-			setCurrentWidgetId(firstWidgetId);
-			return setTimeout(() => {
-				setCreateAgentSource('external');
-				setIsCreateAgentModalOpen(true);
-			}, 0);
-		}
 		setCreateAgentSource?.('external');
 		setIsCreateAgentModalOpen?.(true);
 	};

@@ -2,12 +2,24 @@
 
 namespace SiteLeads;
 
-use SiteLeads\Admin\Admin;
 use SiteLeads\Core\AssetsRegistry;
 use SiteLeads\Core\Flags;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 class Utils {
 
+	/**
+	 * Nonce action of the widget preview URLs ( siteleads-preview / siteleads-live-preview ).
+	 */
+	const PREVIEW_NONCE_ACTION = 'siteleads_widget_preview';
+
+	/**
+	 * Query arg that carries the preview nonce.
+	 */
+	const PREVIEW_NONCE_ARG = 'siteleads-preview-nonce';
 
 	public static function getFilePath( $path ) {
 		return SITELEADS_ROOT_DIR . "$path";
@@ -16,7 +28,6 @@ class Utils {
 	public static function getUrl( $path ) {
 		return SITELEADS_ROOT_URL . "/$path";
 	}
-
 
 	public static function getAssetName( $name ) {
 		return AssetsRegistry::getAssetHandle( $name );
@@ -34,9 +45,6 @@ class Utils {
 				array(
 					'siteleads',
 					'siteleads-analytics',
-					'siteleads-messages',
-					'siteleads-leads',
-					'siteleads-my-account',
 					'siteleads-upgrade',
 				)
 			);
@@ -47,20 +55,202 @@ class Utils {
 		return false;
 	}
 
+	/**
+	 * Returns the markup of an SVG icon bundled with the plugin. Only files inside assets/icons are
+	 * read: names with other characters or that resolve outside that folder return an empty string.
+	 *
+	 * The markup is not escaped here: print it with Utils::printIconAsset() or
+	 * wp_kses( $svg, Utils::getIconAllowedHtml() ).
+	 */
 	public static function getIconAsset( $filename ) {
-
-		$svg_path = SITELEADS_ROOT_DIR . 'assets/icons/' . $filename;
-		$ret      = '<!-- SVG not found -->';
-		if ( file_exists( $svg_path ) ) {
-			$ret = file_get_contents( $svg_path );
+		if ( ! is_string( $filename ) || ! preg_match( '#^[A-Za-z0-9_-]+(/[A-Za-z0-9_-]+)*\.svg$#', $filename ) ) {
+			return '';
 		}
 
-		return $ret;
+		$icons_dir = realpath( SITELEADS_ROOT_DIR . 'assets/icons' );
+		$svg_path  = realpath( SITELEADS_ROOT_DIR . 'assets/icons/' . $filename );
+
+		if ( ! $icons_dir || ! $svg_path || 0 !== strpos( $svg_path, $icons_dir . DIRECTORY_SEPARATOR ) ) {
+			return '';
+		}
+
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- local file bundled with the plugin
+		return (string) file_get_contents( $svg_path );
 	}
 
 	public static function printIconAsset( $filename ) {
-		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- We trust our own assets
-		echo self::getIconAsset( $filename );
+		echo wp_kses( self::getIconAsset( $filename ), self::getIconAllowedHtml() );
+	}
+
+	/**
+	 * wp_kses() allowed elements and attributes for icon markup: the plugin's SVG icons, or an <img>
+	 * of a custom icon, optionally in a wrapper <div> / <span>. Anything else (scripts, event
+	 * handlers, foreign elements) is removed.
+	 *
+	 * @return array
+	 */
+	public static function getIconAllowedHtml() {
+		static $allowed = null;
+
+		if ( null !== $allowed ) {
+			return $allowed;
+		}
+
+		$presentation = array(
+			'id',
+			'class',
+			'fill',
+			'fill-rule',
+			'fill-opacity',
+			'clip-rule',
+			'clip-path',
+			'mask',
+			'stroke',
+			'stroke-width',
+			'stroke-linecap',
+			'stroke-linejoin',
+			'stroke-miterlimit',
+			'stroke-opacity',
+			'opacity',
+			'transform',
+			'data-name',
+			'aria-hidden',
+		);
+
+		$elements = array(
+			'svg'            => array( 'xmlns', 'xmlns:xlink', 'version', 'viewbox', 'width', 'height', 'x', 'y', 'preserveaspectratio', 'role', 'focusable', 'aria-label' ),
+			'g'              => array(),
+			'defs'           => array(),
+			'title'          => array(),
+			'path'           => array( 'd' ),
+			'circle'         => array( 'cx', 'cy', 'r' ),
+			'ellipse'        => array( 'cx', 'cy', 'rx', 'ry' ),
+			'rect'           => array( 'x', 'y', 'width', 'height', 'rx', 'ry' ),
+			'line'           => array( 'x1', 'y1', 'x2', 'y2' ),
+			'polyline'       => array( 'points' ),
+			'polygon'        => array( 'points' ),
+			'lineargradient' => array( 'x1', 'y1', 'x2', 'y2', 'gradientunits', 'gradienttransform' ),
+			'radialgradient' => array( 'cx', 'cy', 'r', 'fx', 'fy', 'gradientunits', 'gradienttransform' ),
+			'stop'           => array( 'offset', 'stop-color', 'stop-opacity' ),
+			'clippath'       => array( 'clippathunits' ),
+			'mask'           => array( 'x', 'y', 'width', 'height', 'maskunits' ),
+		);
+
+		$allowed = array();
+		foreach ( $elements as $element => $attributes ) {
+			$allowed[ $element ] = array_fill_keys( array_merge( $attributes, $presentation ), true );
+		}
+
+		$allowed['img']  = array(
+			'src'    => true,
+			'alt'    => true,
+			'class'  => true,
+			'style'  => true,
+			'width'  => true,
+			'height' => true,
+		);
+		$allowed['div']  = array( 'class' => true );
+		$allowed['span'] = array( 'class' => true );
+
+		return $allowed;
+	}
+
+	/**
+	 * Sanitizes decoded settings data (the widget / agent settings the admin app sends as JSON):
+	 * keys keep only key characters, scalars keep their type, strings that hold markup go through
+	 * wp_kses_post() (some settings, like the greeting texts, are HTML) and the rest through
+	 * sanitize_textarea_field()-like cleaning that keeps the value otherwise unchanged.
+	 *
+	 * @param mixed $value Decoded JSON value.
+	 * @param int   $depth Current depth, the data is not followed deeper than 32 levels.
+	 *
+	 * @return mixed
+	 */
+	public static function sanitizeSettingsData( $value, $depth = 0 ) {
+		if ( $depth > 32 ) {
+			return null;
+		}
+
+		if ( is_array( $value ) ) {
+			$sanitized = array();
+			foreach ( $value as $key => $item ) {
+				$key = is_int( $key ) ? $key : preg_replace( '/[^A-Za-z0-9_.:-]/', '', (string) $key );
+				if ( '' === $key ) {
+					continue;
+				}
+
+				$sanitized[ $key ] = self::sanitizeSettingsData( $item, $depth + 1 );
+			}
+
+			return $sanitized;
+		}
+
+		if ( is_bool( $value ) || is_int( $value ) || is_float( $value ) || null === $value ) {
+			return $value;
+		}
+
+		if ( ! is_string( $value ) ) {
+			return null;
+		}
+
+		if ( false !== strpos( $value, '<' ) ) {
+			return wp_kses_post( $value );
+		}
+
+		// Plain text: drop invalid UTF-8 and control characters, keep line breaks and spacing.
+		$value = wp_check_invalid_utf8( $value );
+
+		return preg_replace( '/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/', '', $value );
+	}
+
+	/**
+	 * The attributes printed by printHtmlAttributes(), as a string.
+	 *
+	 * @param array $attributes Attribute name => value.
+	 *
+	 * @return string
+	 */
+	public static function htmlAttributesToString( $attributes ) {
+		ob_start();
+		self::printHtmlAttributes( $attributes );
+
+		return trim( ob_get_clean() );
+	}
+
+	/**
+	 * Prints HTML attributes, escaping each value for its context: URLs with esc_url() (only the
+	 * protocols WordPress allows), the rest with esc_attr().
+	 *
+	 * @param array $attributes Attribute name => value.
+	 */
+	public static function printHtmlAttributes( $attributes ) {
+		if ( ! is_array( $attributes ) ) {
+			return;
+		}
+
+		foreach ( $attributes as $name => $value ) {
+			$name = preg_replace( '/[^a-zA-Z0-9_:-]/', '', (string) $name );
+
+			if ( '' === $name || is_array( $value ) || is_object( $value ) ) {
+				continue;
+			}
+
+			// Same values as before: true => "1", null / false => "".
+			$value = (string) $value;
+
+			if ( in_array( strtolower( $name ), array( 'href', 'src' ), true ) ) {
+				// The placeholder href of the links that only open something in the widget.
+				if ( 'javascript:void(0);' === $value ) {
+					echo ' ' . esc_attr( $name ) . '="javascript:void(0);"';
+					continue;
+				}
+
+				echo ' ' . esc_attr( $name ) . '="' . esc_url( $value ) . '"';
+				continue;
+			}
+
+			echo ' ' . esc_attr( $name ) . '="' . esc_attr( $value ) . '"';
+		}
 	}
 
 	public static function getAssetFile( $filename ) {
@@ -75,27 +265,53 @@ class Utils {
 	}
 
 	/**
+	 * Whether the current request may preview widgets: the user can manage SiteLeads and the
+	 * request carries a valid preview nonce (added by the admin app to every preview URL).
+	 *
+	 * Unpublished and disabled widgets, and the unsaved settings of the editor, are only shown to
+	 * requests that pass this check.
+	 *
+	 * @return bool
+	 */
+	public static function canPreviewWidgets() {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- this is the nonce, verified below
+		$nonce = isset( $_GET[ self::PREVIEW_NONCE_ARG ] ) ? sanitize_text_field( wp_unslash( $_GET[ self::PREVIEW_NONCE_ARG ] ) ) : '';
+
+		if ( ! $nonce || ! is_user_logged_in() || ! current_user_can( 'manage_options' ) ) {
+			return false;
+		}
+
+		return false !== wp_verify_nonce( $nonce, self::PREVIEW_NONCE_ACTION );
+	}
+
+	/**
+	 * Reads the widget ID of a preview request.
+	 *
+	 * @param string $flag The query arg that turns the preview on.
+	 *
+	 * @return string|null|false The widget ID, null if preview mode but no widget ID, false if not in preview mode.
+	 */
+	private static function getWidgetIdForPreviewFlag( $flag ) {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- only checks whether a preview is asked for, the nonce is verified in canPreviewWidgets() before anything is returned
+		$preview = isset( $_GET[ $flag ] ) ? filter_var( sanitize_text_field( wp_unslash( $_GET[ $flag ] ) ), FILTER_VALIDATE_BOOLEAN ) : false;
+
+		if ( ! $preview || ! self::canPreviewWidgets() ) {
+			return false;
+		}
+
+		// Nonce verified in canPreviewWidgets().
+		$widgetId = isset( $_GET['widgetId'] ) ? sanitize_key( wp_unslash( $_GET['widgetId'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+
+		return $widgetId ? $widgetId : null;
+	}
+
+	/**
 	 * Returns the widget ID if in preview mode, null if preview mode but no widget ID, false if not in preview mode
 	 *
 	 * @return string|null|false
 	 */
 	public static function getPreviewedWidgetId() {
-
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- we don't verify for nonce, as this is only used to detect if we're in preview mode, and the presence of a valid widget ID is not a security concern
-		$preview = isset( $_GET['siteleads-preview'] ) ? filter_var( sanitize_text_field( wp_unslash( $_GET['siteleads-preview'] ) ), FILTER_VALIDATE_BOOLEAN ) : false;
-
-		if ( $preview ) {
-			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- we don't verify for nonce, as this is only used to detect if we're in preview mode, and the presence of a valid widget ID is not a security concern
-			$widgetId = isset( $_GET['widgetId'] ) ? sanitize_text_field( wp_unslash( $_GET['widgetId'] ) ) : null;
-
-			if ( $widgetId ) {
-				return $widgetId;
-			}
-
-			return null;
-		}
-
-		return false;
+		return self::getWidgetIdForPreviewFlag( 'siteleads-preview' );
 	}
 
 	/**
@@ -104,22 +320,7 @@ class Utils {
 	 * @return string|null|false
 	 */
 	public static function getLivePreviewedWidgetId() {
-
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- we don't verify for nonce, as this is only used to detect if we're in live preview mode, and the presence of a valid widget ID is not a security concern
-		$livePreview = isset( $_GET['siteleads-live-preview'] ) ? filter_var( sanitize_text_field( wp_unslash( $_GET['siteleads-live-preview'] ) ), FILTER_VALIDATE_BOOLEAN ) : false;
-
-		if ( $livePreview ) {
-			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- we don't verify for nonce, as this is only used to detect if we're in live preview mode, and the presence of a valid widget ID is not a security concern
-			$widgetId = isset( $_GET['widgetId'] ) ? sanitize_text_field( wp_unslash( $_GET['widgetId'] ) ) : null;
-
-			if ( $widgetId ) {
-				return $widgetId;
-			}
-
-			return null;
-		}
-
-		return false;
+		return self::getWidgetIdForPreviewFlag( 'siteleads-live-preview' );
 	}
 
 	public static function isInsideBoundingBox( $bbox, $coordinates ) {
@@ -162,7 +363,6 @@ class Utils {
 
 		return $shopPageID;
 	}
-
 
 	public static function normalizeTimezone( $timezone ) {
 		if ( $timezone === 'website' ) {
@@ -256,20 +456,25 @@ class Utils {
 		return strtolower( $dt->format( 'l' ) );
 	}
 
-
-
 	private static function compose_site_url( $path, $args = array() ) {
 		$root_url = untrailingslashit( SITELEADS_WEBSITE_URL );
 		$path     = ltrim( $path, '/' );
 
 		$default_args = array(
-			'sl_key'               => get_option( 'siteleads_ai_api_key', '' ),
 			'utm_theme'            => get_template(),
 			'utm_childtheme'       => get_stylesheet(),
 			'utm_install_source'   => Flags::get( 'start_source', 'other' ),
 			'utm_activated_on'     => Flags::get( 'activation_time', '' ),
 			'utm_pro_activated_on' => Flags::get( 'pro_activation_time', '' ),
 		);
+
+		/**
+		 * Query args of the links to the SiteLeads website (upgrade, pricing ...).
+		 *
+		 * @param array  $default_args Query args.
+		 * @param string $path         The website path.
+		 */
+		$default_args = apply_filters( 'siteleads_website_url_args', $default_args, $path );
 
 		$args = array_merge( $default_args, $args );
 
@@ -347,63 +552,4 @@ class Utils {
 		return Utils::convertStyleArrayToString( $style );
 	}
 
-	public static function buildGoogleFontsURL( $fonts ) {
-		$href       = 'https://fonts.googleapis.com/css';
-		$query_args = array(
-			'display' => 'swap',
-		);
-
-		$family_query_parts = array();
-		foreach ( $fonts as $family => $variants ) {
-
-			if ( empty( $variants ) ) {
-				continue;
-			}
-
-			$family_query_part = $family;
-			if ( count( $variants ) > 0 ) {
-				$family_query_part .= ':' . implode( ',', $variants );
-			}
-			$family_query_parts[] = $family_query_part;
-		}
-
-		$query_args['family'] = urlencode( implode( '|', $family_query_parts ) );
-
-		return add_query_arg( $query_args, $href );
-	}
-
-	public static function base64EncodeJWT( $str ) {
-		return str_replace( array( '+', '/', '=' ), array( '-', '_', '' ), base64_encode( $str ) );
-	}
-
-	public static function generateWidgetJWT() {
-		$private_key            = Admin::getApiKey();
-		$private_key_identifier = Admin::getApiKeyIdentifier();
-
-		$header = json_encode(
-			array(
-				'alg' => 'HS256',
-				'typ' => 'JWT',
-			)
-		);
-
-		$time = time();
-
-		$payload = json_encode(
-			array(
-				'site-url'           => site_url(),
-				'api-key-identifier' => $private_key_identifier,
-				'exp'                => $time + 300,
-				'iat'                => $time,
-			)
-		);
-
-		$base64UrlHeader  = Utils::base64EncodeJWT( $header );
-		$base64UrlPayload = Utils::base64EncodeJWT( $payload );
-
-		$signature          = hash_hmac( 'sha256', $base64UrlHeader . '.' . $base64UrlPayload, $private_key, true );
-		$base64UrlSignature = Utils::base64EncodeJWT( $signature );
-
-		return $base64UrlHeader . '.' . $base64UrlPayload . '.' . $base64UrlSignature;
-	}
 }

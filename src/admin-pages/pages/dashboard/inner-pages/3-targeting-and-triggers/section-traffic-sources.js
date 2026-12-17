@@ -34,57 +34,6 @@ export default withErrorBoundary(() => {
 			}
 		>
 			{
-				//#if PRO
-
-				isEnabled && (
-					<>
-						<div className={'space-y-2.5 mt-2.5'}>
-							<SwitchWithPath
-								label={'Direct visit'}
-								tooltip={__(
-									'Trigger widget for visitors entering directly',
-									'siteleads'
-								)}
-								path={
-									'trigger.trafficSource.directVisit.enabled'
-								}
-								type={'props'}
-							/>
-							<SwitchWithPath
-								label={'Social networks'}
-								tooltip={__(
-									'Trigger widget for visitors coming from social platforms',
-									'siteleads'
-								)}
-								path={
-									'trigger.trafficSource.socialNetworks.enabled'
-								}
-								type={'props'}
-							/>
-							<SwitchWithPath
-								label={'Search engines'}
-								tooltip={__(
-									'Trigger widget for visitors coming from search engines',
-									'siteleads'
-								)}
-								path={
-									'trigger.trafficSource.searchEngines.enabled'
-								}
-								type={'props'}
-							/>
-							<SwitchWithPath
-								label={'Google Ads'}
-								tooltip={__(
-									'Trigger widget for visitors coming from Google Ads campaigns',
-									'siteleads'
-								)}
-								path={'trigger.trafficSource.googleAds.enabled'}
-								type={'props'}
-							/>
-						</div>
-					</>
-				)
-				//#endif
 			}
 		</TriggerCard>
 	);

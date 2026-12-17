@@ -20,9 +20,11 @@ class FCWidgets extends DataHelper {
 	protected $settingPath = 'widgets';
 
 
-	protected static $fonts_to_enqueue   = array(
-		'Geist' => array( '100', '200', '300', '400', '500', '600', '700', '800', '900' ),
-	);
+	/**
+	 * Google Fonts the rendered widgets use: family => variants. Geist, the widget's default font,
+	 * is not here: it is bundled with the plugin ( see getLocalFontStylesheets() ).
+	 */
+	protected static $fonts_to_enqueue   = array();
 	protected static $fonts_enqueue_hook = false;
 
 
@@ -96,7 +98,7 @@ class FCWidgets extends DataHelper {
 						'title' => sprintf(
 							'<img src="%s"><span>Previewing: %s</span>',
 							esc_url( SITELEADS_ROOT_URL . '/assets/images/admin-menu-icon.svg' ),
-							$widget->getProp( 'name' )
+							esc_html( $widget->getProp( 'name' ) )
 						),
 						'href'  => add_query_arg(
 							array(
@@ -111,7 +113,7 @@ class FCWidgets extends DataHelper {
 							'class' => 'siteleads-live-preview-widget',
 							'title' => sprintf(
 								'Live Preview: %s',
-								$widget->getProp( 'name' )
+								esc_attr( $widget->getProp( 'name' ) )
 							),
 						),
 					)
@@ -143,7 +145,18 @@ class FCWidgets extends DataHelper {
 		);
 	}
 
+	/**
+	 * The Google Fonts stylesheet URL of the fonts the rendered widgets use (disclosed in the readme,
+	 * "External Services"). Empty when no widget needs a font, or when the
+	 * `siteleads_load_google_fonts` filter returns false (the widgets then use the theme's fonts).
+	 *
+	 * @return string
+	 */
 	public function buildGoogleFontsURL() {
+		if ( ! apply_filters( 'siteleads_load_google_fonts', true ) ) {
+			return '';
+		}
+
 		$href       = 'https://fonts.googleapis.com/css';
 		$query_args = array(
 			'display' => 'swap',
@@ -161,6 +174,10 @@ class FCWidgets extends DataHelper {
 				$family_query_part .= ':' . implode( ',', $variants );
 			}
 			$family_query_parts[] = $family_query_part;
+		}
+
+		if ( empty( $family_query_parts ) ) {
+			return '';
 		}
 
 		$query_args['family'] = urlencode( implode( '|', $family_query_parts ) );
@@ -351,7 +368,28 @@ class FCWidgets extends DataHelper {
 		return $widgets;
 	}
 
+	/**
+	 * Stylesheets of the fonts bundled with the plugin, loaded with the widgets.
+	 *
+	 * @return string[] Stylesheet URLs.
+	 */
+	public static function getLocalFontStylesheets() {
+		return array(
+			add_query_arg( 'ver', SITELEADS_BUILD_NUMBER, Utils::getUrl( 'assets/fonts/geist/geist.css' ) ),
+		);
+	}
+
+	/**
+	 * Whether a font is bundled with the plugin, so it is not loaded from Google Fonts.
+	 */
+	public static function isLocalFont( $family ) {
+		return is_string( $family ) && 'geist' === strtolower( trim( $family, " \t\n\r\0\x0B'\"" ) );
+	}
+
 	public static function require_google_font( $family, $weight, $style = 'normal' ) {
+		if ( self::isLocalFont( $family ) ) {
+			return;
+		}
 
 		if ( ! isset( self::$fonts_to_enqueue[ $family ] ) ) {
 			self::$fonts_to_enqueue[ $family ] = array( '400' );

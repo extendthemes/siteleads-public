@@ -5,10 +5,15 @@ namespace SiteLeads;
 use SiteLeads\Admin\Admin;
 use SiteLeads\Core\Activation;
 use SiteLeads\Core\AssetsRegistry;
+use SiteLeads\Core\CLI;
 use SiteLeads\Core\NotificationsManager;
 use SiteLeads\Core\Singleton;
 use SiteLeads\Features\Features;
 use SiteLeads\Core\SvgFilter;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 
 
@@ -22,7 +27,8 @@ class Bootstrap {
 		AssetsRegistry::load();
 		SvgFilter::load();
 		Features::load();
-		NotificationsManager::load();
+		NotificationsManager::clearLeftovers();
+		CLI::load();
 
 		// Load Pro version if exists.
 		$skip_pro_loaded = defined( 'SITELEADS_SKIP_PRO_LOADED' ) && SITELEADS_SKIP_PRO_LOADED;

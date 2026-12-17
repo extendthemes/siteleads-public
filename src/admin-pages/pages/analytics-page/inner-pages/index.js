@@ -5,11 +5,7 @@ import { getAssetPath } from '@siteleads/utils';
 
 // import { X } from '@siteleads/icons';
 
-//#if PRO
-import AnalyticsProPage from '@siteleads/admin-pages/pages/analytics-page/inner-pages/index.pro';
-//#endif
 
-//#if !PRO
 import UpgradeToPro from '@siteleads/admin-pages/components/pro-features/upgrade-to-pro';
 
 const AnalyticsPageFree = () => {
@@ -25,16 +21,11 @@ const AnalyticsPageFree = () => {
 		</>
 	);
 };
-//#endif
 
 export default withErrorBoundary(() => {
 	let PageComponent;
 
-	//#if PRO
-	PageComponent = AnalyticsProPage;
-	//#else
 	PageComponent = AnalyticsPageFree;
-	//#endif
 
 	return (
 		<AnalyticsContextWrapper>

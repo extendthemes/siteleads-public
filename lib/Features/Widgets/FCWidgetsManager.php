@@ -2,10 +2,15 @@
 
 namespace SiteLeads\Features\Widgets;
 
-use IlluminateAgnostic\Arr\Support\Arr;
+use SiteLeads\Core\Arr;
 use SiteLeads\Core\DataHelper;
+use SiteLeads\Core\Flags;
 use SiteLeads\Core\LodashBasic;
 use SiteLeads\Utils;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 class FCWidgetsManager extends DataHelper {
 	const DEFAULT_WIDGET_CREATED_OPTION_NAME = 'siteleads_created_default_widget';
@@ -62,7 +67,7 @@ class FCWidgetsManager extends DataHelper {
 		return $template;
 	}
 
-	public static function __createDefaultWidget() {
+	public static function __createDefaultWidget($options = array()) {
 		if ( static::getDefaultWidgetAlreadyCreated() ) {
 			return null;
 		}
@@ -74,6 +79,10 @@ class FCWidgetsManager extends DataHelper {
 				update_option( static::DEFAULT_WIDGET_CREATED_OPTION_NAME, true );
 				return null;
 			}
+		}
+		$start_source = LodashBasic::get($options, 'start_source');
+		if(!empty($start_source) && is_string($start_source)) {
+			Flags::set( 'start_source', $start_source );
 		}
 
 		$name = __( 'Sample Widget', 'siteleads' );
@@ -111,20 +120,24 @@ class FCWidgetsManager extends DataHelper {
 
 		return new FCWidget( $widgetId );
 	}
-	public static function createDefaultWidgetWithPhoneWhatsappAndEmail() {
-		$widget_id = static::__createDefaultWidget();
+	public static function createDefaultWidgetWithPhoneWhatsappAndEmail($options = array()) {
+		$widget_id = static::__createDefaultWidget($options);
 		$widget    = static::getWidgetById( $widget_id );
 		if ( empty( $widget ) || ! ( $widget instanceof FCWidget ) ) {
 			return null;
 		}
-		$widget->setProp( 'isEnabled', true );
-		$widget->setProp( 'greeting.enabled', false );
+
+		$is_enabled = !!LodashBasic::get($options, 'isEnabled', true);
+
+		$widget->setProp( 'publishedAt', gmdate( DATE_ATOM ) );
+		$widget->setProp( 'isEnabled', $is_enabled );
+		//$widget->setProp( 'greeting.enabled', false );
 
 		$widget->saveChanges();
 		return $widget_id;
 	}
-	public static function createDefaultWidgetWithOnlyPhoneChannel( $phone_nr = '' ) {
-		$widget_id = static::__createDefaultWidget();
+	public static function createDefaultWidgetWithOnlyPhoneChannel( $phone_nr = '', $options = array()) {
+		$widget_id = static::__createDefaultWidget($options);
 		$widget    = static::getWidgetById( $widget_id );
 		if ( empty( $widget ) || ! ( $widget instanceof FCWidget ) ) {
 			return null;
@@ -138,21 +151,29 @@ class FCWidgetsManager extends DataHelper {
 			'name'   => '',
 			'number' => $phone_nr,
 		);
+
+
+
 		$widget->setProp( 'channels.phone.children', array( $phone_data ) );
 		$widget->setProp( 'activeChannels', array( 'phone' ) );
 		$widget->setProp( 'channelsOrder', array( 'phone' ) );
 		$widget->setProp( 'channels.whatsapp.enabled', false );
 		$widget->setProp( 'channels.email.enabled', false );
 
-		$widget->setProp( 'isEnabled', true );
-		$widget->setProp( 'greeting.enabled', false );
+
+		$is_enabled = !!LodashBasic::get($options, 'isEnabled', true);
+		$widget->setProp( 'publishedAt', gmdate( DATE_ATOM ) );
+		$widget->setProp( 'isEnabled', $is_enabled );
+		//$widget->setProp( 'greeting.enabled', false );
+
+
 
 		$widget->saveChanges();
 		return $widget_id;
 	}
 
-	public static function createDefaultWidgetWithOnlyWhatsappChanel( $phone_nr = '' ) {
-		$widget_id = static::__createDefaultWidget();
+	public static function createDefaultWidgetWithOnlyWhatsappChanel( $phone_nr = '', $options = array() ) {
+		$widget_id = static::__createDefaultWidget($options);
 		$widget    = static::getWidgetById( $widget_id );
 		if ( empty( $widget ) || ! ( $widget instanceof FCWidget ) ) {
 			return null;
@@ -173,8 +194,11 @@ class FCWidgetsManager extends DataHelper {
 		$widget->setProp( 'channels.phone.enabled', false );
 		$widget->setProp( 'channels.email.enabled', false );
 
-		$widget->setProp( 'isEnabled', true );
-		$widget->setProp( 'greeting.enabled', false );
+
+		$is_enabled = !!LodashBasic::get($options, 'isEnabled', true);
+		$widget->setProp( 'publishedAt', gmdate( DATE_ATOM ) );
+		$widget->setProp( 'isEnabled', $is_enabled );
+	//	$widget->setProp( 'greeting.enabled', false );
 
 		$widget->saveChanges();
 		return $widget_id;

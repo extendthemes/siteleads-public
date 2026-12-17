@@ -2,7 +2,10 @@
 
 namespace SiteLeads\Core;
 
-use IlluminateAgnostic\Arr\Support\Arr;
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 
 class Flags {
 	private static $instance = null;

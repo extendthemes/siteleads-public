@@ -13,7 +13,7 @@ import { Eye, Copy, Trash2, Check, Plus, EllipsisVertical } from 'lucide-react';
 
 import { useDataHelper, usePageData, usePluginData } from '@siteleads/core';
 import _ from 'lodash';
-import { updateSearchParam } from '@siteleads/utils';
+import { IS_AI_AVAILABLE, updateSearchParam } from '@siteleads/utils';
 import { useCallback, useEffect, useState } from '@wordpress/element';
 import {
 	channelIconsByName,
@@ -39,12 +39,7 @@ import {
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from '@siteleads/shadcn-ui/components/ui/dropdown-menu';
-import {
-	fetchAIServer,
-	fetchAIServerAnonymous,
-	formatCompact,
-	loginWithApiKey,
-} from '@siteleads/admin-pages/pages/utils';
+import { formatCompact } from '@siteleads/admin-pages/pages/utils';
 
 const WidgetsTableNew = withErrorBoundary(({ userStats }) => {
 	const { dataHelper } = useDataHelper();
@@ -148,67 +143,8 @@ const WidgetsTableNew = withErrorBoundary(({ userStats }) => {
 
 	const onDuplicate = useCallback(
 		(id) => {
-			//#if !PRO
 			openProModal(PRO_FEATURES.widgets_add_more);
-			//#endif
 
-			//#if PRO
-			if (duplicateBusy) {
-				return;
-			}
-
-			const widgetData = pluginData[id];
-
-			if (
-				// eslint-disable-next-line no-alert
-				!window.confirm(
-					sprintf(
-						// translators: %s is the widget name
-						__(
-							'Are you sure you want to duplicate the widget "%s"?',
-							'siteleads'
-						),
-						widgetData.props.name
-					)
-				)
-			) {
-				return;
-			}
-
-			setDuplicateBusy(true);
-			const clone = _.cloneDeep(widgetData);
-			const newName = sprintf(
-				// translators: %s is the widget name
-				__('%s (copy)', 'siteleads'),
-				clone.props.name
-			);
-
-			const alreadyExists = ids?.find(
-				(widgetId) =>
-					_.get(pluginData, `${widgetId}.props.name`) === newName
-			);
-
-			if (alreadyExists) {
-				toast.error(
-					'A copy of this widget already exists with this name'
-				);
-				setDuplicateBusy(false);
-				return;
-			}
-
-			_.set(clone, 'props.isEnabled', false);
-			_.set(clone, 'props.name', newName);
-
-			const newPluginData = _.cloneDeep(pluginData);
-			const newId = `widget-${Date.now()}`;
-			newPluginData[newId] = clone;
-			_.set(newPluginData, 'widgets.props.ids', [...ids, newId]);
-
-			onChangePluginData(newPluginData, { withSave: true });
-
-			toast.success('Widget copied successfully');
-			setTimeout(() => setDuplicateBusy(false), 2000);
-			//#endif
 		},
 		[duplicateBusy, pluginData, ids, onChangePluginData]
 	);
@@ -256,10 +192,14 @@ const WidgetsTableNew = withErrorBoundary(({ userStats }) => {
 								'props.isEnabled',
 								false
 							);
+							// A widget saved with PRO can list the AI Assistant: the free plugin has none.
 							const activeChannels = _.get(
 								widget,
 								'props.activeChannels',
 								[]
+							).filter(
+								(channel) =>
+									IS_AI_AVAILABLE || channel !== 'aiAgent'
 							);
 							const chatbotId = _.get(
 								widget,
@@ -267,7 +207,7 @@ const WidgetsTableNew = withErrorBoundary(({ userStats }) => {
 								false
 							);
 
-							const hasAiAgent = !!chatbotId;
+							const hasAiAgent = IS_AI_AVAILABLE && !!chatbotId;
 
 							const remoteName = _.get(
 								userStats,
@@ -388,6 +328,10 @@ const WidgetsTableNew = withErrorBoundary(({ userStats }) => {
 																		.base_url,
 																	{
 																		'siteleads-live-preview': true,
+																		'siteleads-preview-nonce':
+																			window
+																				.siteLeadsUtils
+																				.preview_nonce,
 																		widgetId:
 																			id,
 																		'sl-preview-rand':
@@ -664,57 +608,14 @@ export default withErrorBoundary(() => {
 	const [userStats, setUserStats] = useState(null);
 
 	useEffect(() => {
-		async function fetchData() {
-			const loggedIn = await loginWithApiKey();
+		// The free plugin has no AI Assistant: only the local widgets count.
+		setUserStats({
+			limits: { widgets: 1 },
+			isFreeUser: true,
+			usage: { widgets: widgetIds.length },
+			chatbotsList: [],
+		});
 
-			if (!loggedIn) {
-				// fetch the free subscription stats
-				const freeLimits = await fetchAIServerAnonymous(
-					'api/free-subscription'
-				).then((res) => res.json());
-				setUserStats({
-					limits: {
-						...freeLimits,
-						widgets: 1,
-					},
-					isFreeUser: true,
-					usage: {
-						total_leads: 0,
-						total_messages: 0,
-						total_chatbots: 0,
-						widgets: widgetIds.length,
-					},
-					chatbotsList: [],
-				});
-				return;
-			}
-
-			const data = await fetchAIServer('api/user-total-stats').then(
-				(res) => res.json()
-			);
-
-			const {
-				limits,
-				is_free_user: isFreeUser,
-				chatbotsList,
-				...usage
-			} = data;
-
-			setUserStats({
-				limits: {
-					...limits,
-					widgets: Infinity,
-				},
-				isFreeUser,
-				usage: {
-					...usage,
-					widgets: widgetIds.length,
-				},
-				chatbotsList,
-			});
-		}
-
-		fetchData();
 	}, [widgetIds.length]);
 
 	return (
@@ -738,28 +639,10 @@ export default withErrorBoundary(() => {
 							/>
 						}
 						{
-							<UsageItem
-								userStats={userStats}
-								label={__('Leads collected', 'siteleads')}
-								usageKey={'total_leads'}
-								limitKey={'max_leads'}
-							/>
 						}
 						{
-							<UsageItem
-								userStats={userStats}
-								label={__('Messages processed', 'siteleads')}
-								usageKey={'total_messages'}
-								limitKey={'max_messages'}
-							/>
 						}
 						{
-							<UsageItem
-								userStats={userStats}
-								label={__('AI Assistants', 'siteleads')}
-								usageKey={'total_chatbots'}
-								limitKey={'max_chatbots'}
-							/>
 						}
 					</ul>
 				</div>

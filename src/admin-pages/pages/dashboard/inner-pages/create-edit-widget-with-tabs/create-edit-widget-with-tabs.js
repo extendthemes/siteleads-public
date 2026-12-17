@@ -10,6 +10,7 @@ import {
 	PaintbrushVertical,
 	LocateFixed,
 	Bot,
+	Crown,
 } from 'lucide-react';
 import { withErrorBoundary } from '@siteleads/admin-pages/components/error-boundery';
 import { cn } from '@siteleads/shadcn-ui/lib/utils';
@@ -23,14 +24,14 @@ import ChannelSelection from '@siteleads/admin-pages/pages/dashboard/inner-pages
 import VisualCustomization from '@siteleads/admin-pages/pages/dashboard/inner-pages/2-visual-customization/visual-customization';
 import TargetingAndTriggers from '@siteleads/admin-pages/pages/dashboard/inner-pages/3-targeting-and-triggers/_targeting-and-triggers';
 import AiAgentSettings from '@siteleads/admin-pages/pages/dashboard/inner-pages/4-ai-agent-settings/ai-agent-settings';
-import { getSearchParam } from '@siteleads/utils';
+import { IS_AI_AVAILABLE, getSearchParam } from '@siteleads/utils';
 import { useDataHelper, usePageData, usePluginData } from '@siteleads/core';
 import IframeWidgetPreview from '@siteleads/admin-pages/components/widget-preview/iframe-widget-preview';
 import TabContentSkeleton from '@siteleads/admin-pages/pages/dashboard/inner-pages/create-edit-widget-with-tabs/tab-content-skeleton';
 import SidePreview from '@siteleads/admin-pages/pages/dashboard/inner-pages/create-edit-widget-with-tabs/side-preview';
 import { useValidationContext } from '@siteleads/admin-pages/pages/context';
 import { __ } from '@wordpress/i18n';
-import NoAgentsPlaceholderV2 from '@siteleads/admin-pages/pages/analytics-page/no-agents-placeholder-v2';
+import AiAgentUpgrade from '@siteleads/admin-pages/pages/dashboard/inner-pages/4-ai-agent-settings/ai-agent-upgrade';
 import TooltipWrapper from '@siteleads/shadcn-ui/components/wrapped/tooltip-wrapper';
 
 const widgetFlowTabs = [
@@ -69,6 +70,8 @@ const widgetFlowTabs = [
 		label: __('AI Assistant Settings', 'siteleads'),
 		icon: <Bot className="mb-0" size={18} />,
 		description: __('Step 4', 'siteleads'),
+		// The AI Assistant is a PRO feature: the free plugin marks the tab with a PRO badge.
+		isPro: !IS_AI_AVAILABLE,
 		content: <AiAgentSettings />,
 		tooltip: __(
 			'Configure AI behavior and lead collection logic.',
@@ -91,7 +94,9 @@ export default withErrorBoundary(() => {
 	const hasActiveChannels =
 		dataHelper.getProp('activeChannels', [])?.length > 0;
 	const { saveWithValidation } = useValidationContext();
-	const hasAiAgent = !!dataHelper.getProp('channels.aiAgent.chatbotData.id');
+	const hasAiAgent =
+		IS_AI_AVAILABLE &&
+		!!dataHelper.getProp('channels.aiAgent.chatbotData.id');
 
 	// Update tabData depending on currentFlow
 	useEffect(() => {
@@ -118,6 +123,10 @@ export default withErrorBoundary(() => {
 	if (!activeTab || !widgetFlowTabs) {
 		return null;
 	}
+
+	// The AI Assistant tab without an assistant: create one (PRO), or the upgrade screen (free).
+	let noAgentContent;
+	noAgentContent = <AiAgentUpgrade />;
 
 	return (
 		<div className="flex flex-col bg-background">
@@ -196,6 +205,12 @@ export default withErrorBoundary(() => {
 										>
 											{tab.label}
 										</CardTitle>
+										{tab?.isPro && (
+											<span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#F3E8FF] text-[#7E22CE] text-xs font-semibold normal-case">
+												<Crown className="w-3 h-3" />
+												{__('PRO', 'siteleads')}
+											</span>
+										)}
 									</CardHeader>
 									<CardContent className={'p-0'}>
 										{tab?.description && (
@@ -238,15 +253,9 @@ export default withErrorBoundary(() => {
 					</div>
 				)}
 
-				{!hasAiAgent && activeTab === 'agent-settings' && (
-					<div
-						className={
-							'relative h-[calc(100vh-190px-32px)] flex flex-wrap spacing-x-10'
-						}
-					>
-						<NoAgentsPlaceholderV2 source={'agent-settings'} />
-					</div>
-				)}
+				{!hasAiAgent &&
+					activeTab === 'agent-settings' &&
+					noAgentContent}
 			</Tabs>
 		</div>
 	);

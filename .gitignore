@@ -6,3 +6,4 @@ check.log
 wp-review-notes.txt
 wp-review.txt
 /bin/shadcn-wrap-custom-vars.js
+.wp-env.override.json

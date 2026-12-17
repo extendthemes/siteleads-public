@@ -170,6 +170,8 @@ class DataHelper {
 		if ( $query->have_posts() ) {
 			$post = $query->next_post();
 
+			// The unsaved editor settings are only used by authorized preview requests (preview
+			// nonce + manage_options, checked in Utils::canPreviewWidgets()).
 			$widgetId = static::getPreviewedWidgetId();
 			if ( ! $widgetId ) {
 				$widgetId = static::getLivePreviewedWidgetId();
@@ -177,10 +179,7 @@ class DataHelper {
 
 			if ( $widgetId ) {
 				$data = get_transient( 'siteleads_preview_data' );
-
-				// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- This is a preview request, we just check a boolean flag in the request to decide whether to use the transient data or not
-				$skip_widget_preview_transient_data = LodashBasic::has( $_REQUEST, 'skip-widget-preview-transient-data' ) && rest_sanitize_boolean( LodashBasic::get( $_REQUEST, 'skip-widget-preview-transient-data' ) );
-				if ( $data && ! $skip_widget_preview_transient_data ) {
+				if ( $data && is_string( $data ) ) {
 					$post->post_content = $data;
 				}
 			}

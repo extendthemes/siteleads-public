@@ -9,7 +9,8 @@ import {
 } from '@wordpress/element';
 import { getSearchParam, updateSearchParam } from '@siteleads/utils';
 import { usePluginData } from '@siteleads/core';
-import { setPreviewAgentDataDebounced } from '@siteleads/admin-pages/pages/utils';
+import { openProModal } from '@siteleads/admin-pages/components/pro-features/pro-modal';
+import { PRO_FEATURES } from '@siteleads/admin-pages/components/pro-features/utils';
 
 const PageDataContext = createContext({});
 
@@ -19,23 +20,30 @@ const PageDataContextWrapper = memo(({ parentPage, pages, children }) => {
 	const [currentPage, setCurrentPage] = useState(null);
 	const [currentWidgetId, setCurrentWidgetId] = useState(null);
 	const [isEditingWidget, setIsEditingWidget] = useState(false);
-	const [isCreateAgentModalOpen, setIsCreateAgentModalOpen] = useState(false);
+	const [isCreateAgentModalOpen, setIsCreateAgentModalOpenBase] =
+		useState(false);
 	const [createAgentSource, setCreateAgentSource] = useState(null);
 	const [modalDataChanged, setModalDataChanged] = useState(false);
 	const [agentDirtyData, setAgentDirtyDataBase] = useState(null);
 	const [isRedirecting, setIsRedirecting] = useState(false);
 	const [activeDevice, setActiveDevice] = useState('desktop');
 
+	/**
+	 * Opens the "Create AI Assistant" modal. The AI Assistant is a PRO feature: in the free plugin
+	 * every "Create AI Assistant" button opens the upgrade modal instead.
+	 */
+	const setIsCreateAgentModalOpen = useCallback((isOpen) => {
+		if (isOpen) {
+			openProModal(PRO_FEATURES.ai_assistant);
+		}
+	}, []);
+
 	const setAgentDirtyData = useCallback(async (data) => {
 		if (!data || !data.agentId || !data.settings) {
 			data = null;
 		}
 
-		const { agentId = null, settings = null } = data || {};
-
-		await setPreviewAgentDataDebounced(agentId, settings, () => {
-			setAgentDirtyDataBase(data);
-		});
+		setAgentDirtyDataBase(data);
 	}, []);
 
 	useEffect(() => {

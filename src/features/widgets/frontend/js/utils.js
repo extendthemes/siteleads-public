@@ -64,84 +64,12 @@ export const generateUniqueId = () => {
 	return uuid.map((x) => x.toString(16)).join('');
 };
 
-export const getBrowserLocation = async (options = {}) => {
-	return new Promise((resolve, reject) => {
-		if (!navigator.geolocation) {
-			resolve(null);
-			return;
-		}
-
-		navigator.geolocation.getCurrentPosition(
-			(position) => {
-				const location = {
-					lastUpdate: 0,
-					long: position.coords.longitude,
-					lat: position.coords.latitude,
-				};
-				resolve(location);
-			},
-			(error) => {
-				console.error('Error getting location:', error);
-				resolve(null);
-			},
-			{
-				enableHighAccuracy: true,
-				timeout: 30000,
-				maximumAge: 0,
-			}
-		);
-	});
-};
-
-export const getIConvertLocation = async (options = {}) => {
-	try {
-		const response = await fetch('https://geo.siteleads.ai/');
-		const data = await response.json();
-
-		const location = {
-			lastUpdate: Date.now(),
-			long: data?.longitude * 1,
-			lat: data?.latitude * 1,
-		};
-		return location;
-	} catch (error) {
-		return null;
-	}
-};
+// Geographic targeting is a PRO feature: the free plugin never asks for the visitor's location
+// ( no browser geolocation, no request to geo.siteleads.ai ).
 
 export const getServiceLocation = async (service, options = {}) => {
-	const storedLocation = window.localStorage.getItem(
-		`siteleads_user_location_${service}`
-	);
-	if (storedLocation) {
-		const locationData = JSON.parse(storedLocation);
-		const now = Date.now();
-		const cacheDuration = 24 * 60 * 60 * 1000; // 24 hours
-
-		if (now - locationData.lastUpdate < cacheDuration) {
-			return locationData;
-		}
-	}
-
-	let response = null;
-
-	switch (service) {
-		case 'siteleads':
-			response = await getIConvertLocation(options);
-			break;
-		case 'browser':
-			response = await getBrowserLocation(options);
-			break;
-		default:
-			response = null;
-	}
-
-	window.localStorage.setItem(
-		'siteleads_user_location',
-		JSON.stringify(response)
-	);
-
-	return response;
+	// eslint-disable-next-line no-unreachable
+	return null;
 };
 
 export const isLocationInBoundingBox = (location, boundingBox) => {

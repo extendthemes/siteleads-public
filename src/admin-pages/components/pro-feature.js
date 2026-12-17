@@ -1,7 +1,5 @@
 import { forwardRef, Fragment } from '@wordpress/element';
-// #if FREE
 import { ProFeatureWrapper } from './pro-features/wrapper';
-// #endif
 
 export const ProFeature = forwardRef(
 	(
@@ -15,15 +13,7 @@ export const ProFeature = forwardRef(
 		},
 		ref
 	) => {
-		// #if PRO
-		return (
-			<Component {...rest} ref={ref}>
-				{children}
-			</Component>
-		);
-		// #endif
 
-		// #if FREE
 		// eslint-disable-next-line react/jsx-no-undef, no-unreachable
 		return (
 			<ProFeatureWrapper
@@ -37,6 +27,5 @@ export const ProFeature = forwardRef(
 				{children}
 			</ProFeatureWrapper>
 		);
-		// #endif
 	}
 );

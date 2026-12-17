@@ -53,47 +53,6 @@ const Component = memo(() => {
 		[dataHelper]
 	);
 
-	//#if PRO
-	const createSampleTimeOnDateChange = useCallback(
-		(type, value) => {
-			if (!value) {
-				return;
-			}
-
-			let newStartTime = startTime,
-				newEndTime = endTime;
-			if (
-				(type === 'start' && endDate) ||
-				(type === 'end' && startDate)
-			) {
-				if (!startTime && !endTime) {
-					newStartTime = '00:00';
-					newEndTime = '23:59';
-				} else if (!startTime) {
-					let newDt = parse(endTime, 'HH:mm', new Date());
-					newDt = subMinutes(newDt, 1);
-					newStartTime = format(newDt, 'HH:mm');
-				} else if (!endTime) {
-					let newDt = parse(startTime, 'HH:mm', new Date());
-					newDt = addMinutes(newDt, 1);
-					newEndTime = format(newDt, 'HH:mm');
-				}
-
-				dataHelper.setProp(
-					'trigger.dateScheduling.startTime',
-					newStartTime
-				);
-				dataHelper.setProp(
-					'trigger.dateScheduling.endTime',
-					newEndTime
-				);
-			}
-		},
-		[startDate, endDate, startTime, endTime, dataHelper]
-	);
-
-	usePageValidation();
-	//#endif
 
 	return (
 		<TriggerCard
@@ -119,82 +78,6 @@ const Component = memo(() => {
 			}
 		>
 			{
-				//#if PRO
-				isEnabled && (
-					<>
-						<div className={'flex gap-2.5 py-2.5'}>
-							<div className={'flex-1'}>
-								<SearchableSelectWithPath
-									label={'Time zone'}
-									options={groupedTimezoneOptions}
-									groupOptions={true}
-									defaultValue={'website'}
-									path={'trigger.dateScheduling.timezone'}
-									type={'props'}
-									tooltip={__(
-										'Time zone used to calculate the schedule',
-										'siteleads'
-									)}
-								/>
-							</div>
-
-							<div className={'flex flex-col gap-2.5 flex-1'}>
-								<DatePickerWithPath
-									label={__('Start date', 'siteleads')}
-									path={'trigger.dateScheduling.startDate'}
-									type={'props'}
-									disabledBefore={new Date()}
-									disabledAfter={endDate ? endDate : null}
-									tooltip={__(
-										'Date when the widget becomes active',
-										'siteleads'
-									)}
-									/*beforeChange={(value) =>
-									createSampleTimeOnDateChange('start', value)
-								}*/
-								/>
-								<DatePickerWithPath
-									label={__('End date', 'siteleads')}
-									path={'trigger.dateScheduling.endDate'}
-									type={'props'}
-									disabledBefore={
-										startDate ? startDate : new Date()
-									}
-									tooltip={__(
-										'Date when the widget stops appearing',
-										'siteleads'
-									)}
-									/*beforeChange={(value) =>
-									createSampleTimeOnDateChange('end', value)
-								}*/
-								/>
-							</div>
-
-							<div className={'flex flex-col gap-2.5 flex-1'}>
-								<InputTimeWithPath
-									label={__('Start time', 'siteleads')}
-									path={'trigger.dateScheduling.startTime'}
-									type={'props'}
-									defaultValue={'00:00'}
-									disabled={!startDate}
-								/>
-								<InputTimeWithPath
-									label={__('End time', 'siteleads')}
-									path={'trigger.dateScheduling.endTime'}
-									type={'props'}
-									defaultValue={'23:59'}
-									disabled={!endDate}
-								/>
-							</div>
-						</div>
-						{pageErrors && (
-							<CardFooter className={'pb-2.5'}>
-								<ErrorMessage message={pageErrors?.time} />
-							</CardFooter>
-						)}
-					</>
-				)
-				//#endif
 			}
 		</TriggerCard>
 	);

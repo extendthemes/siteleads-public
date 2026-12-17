@@ -1,8 +1,6 @@
 import './style.scss';
 
 import './js/analytics';
-import './js/chat-channels-carousel';
-import './js/terms-of-use-notice';
 import './js/triggers-and-targeting';
 import './js/channels-launcher';
 import {
@@ -13,9 +11,6 @@ import {
 import { trackEvent } from '@siteleads/features/widgets/frontend/js/analytics';
 import domReady from '@wordpress/dom-ready';
 import { initAnimations } from './js/animation';
-//#if PRO
-import { initChangePageTitle } from './js/page-title';
-//#endif
 import {
 	getDataStorage,
 	getServiceLocation,
@@ -46,25 +41,6 @@ function toggleWidgetChannel(root, type = '') {
 	}
 }
 
-function toggleAgentChat(widget) {
-	const chatbotContainer = widget.querySelector(
-		'.siteleads-chatbot-container'
-	);
-
-	if (chatbotContainer.classList.contains('siteleads-chatbot-opened')) {
-		// Close the chat window if only the agent channel is active
-		const parentWidget = chatbotContainer.closest('.siteleads-widget');
-		if (parentWidget) {
-			closeAllContactLaunchers();
-			chatbotContainer.classList.remove('siteleads-chatbot-opened');
-		}
-	} else {
-		//when you open chatbot view , the channels should close
-		toggleWidgetChannel(widget, 'close');
-		//chatbotContainer.style.display = 'block';
-		chatbotContainer.classList.add('siteleads-chatbot-opened');
-	}
-}
 
 function initHideAfterFirstClick() {
 	const root = document.querySelector('.siteleads-root');
@@ -168,14 +144,8 @@ async function initWidgets(locationRoot, callback) {
 				e.preventDefault();
 				e.stopPropagation();
 
-				const showOnCurrentDevice =
-					widgetData?.props?.channels?.aiAgent?.showOn.includes(
-						device
-					);
+				let hasAgent = false;
 
-				const hasAgent =
-					!!widgetData?.props?.channels?.aiAgent?.chatbotData?.id &&
-					showOnCurrentDevice;
 
 				let selector = '.siteleads-widget__channels';
 				if (isChatView) {
@@ -186,7 +156,6 @@ async function initWidgets(locationRoot, callback) {
 					hasAgent &&
 					(widgetData.props.activeChannels.length === 1 || isChatView)
 				) {
-					toggleAgentChat(widget);
 				} else {
 					const channelsContainer = widget.querySelector(selector);
 
@@ -344,139 +313,6 @@ async function initWidgets(locationRoot, callback) {
 	callback();
 }
 
-async function initChatbotWindow(locationRoot) {
-	const widgets = locationRoot.querySelectorAll('.siteleads-widget');
-
-	if (!widgets) {
-		return;
-	}
-
-	for (const widget of widgets) {
-		const chatbotContainer = widget.querySelector(
-			'.siteleads-chatbot-container'
-		);
-
-		if (!chatbotContainer) {
-			continue;
-		}
-
-		// Event delegation for AI Assistant clicks (works for all views including CTA bar menu)
-		widget.addEventListener('click', (e) => {
-			const aiAgentButton = e.target.closest(
-				'a.siteleads-channel__aiAgent'
-			);
-
-			if (aiAgentButton) {
-				e.preventDefault();
-				e.stopPropagation();
-
-				toggleWidgetChannel(widget, 'close');
-
-				// #if PRO
-				const ctaBar = document.querySelector('.siteleads-cta-bar');
-				if (ctaBar) {
-					const currentState = ctaBar.getAttribute('data-cta-menu');
-					const newState = currentState.includes('ai-open')
-						? 'closed'
-						: 'ai-open';
-					ctaBar.setAttribute('data-cta-menu', newState);
-					// ctaBar.setAttribute('data-cta-menu', false);
-				}
-				// #endif
-
-				// Check if we're in channels-bar view for toggle behavior
-				const isChannelsBarView = widget.classList.contains(
-					'--sl-channels-bar-view'
-				);
-
-				if (isChannelsBarView) {
-					// Toggle behavior for channels-bar view
-					if (
-						chatbotContainer.classList.contains(
-							'siteleads-chatbot-opened'
-						)
-					) {
-						chatbotContainer.classList.remove(
-							'siteleads-chatbot-opened'
-						);
-					} else {
-						chatbotContainer.classList.add(
-							'siteleads-chatbot-opened'
-						);
-						closeAllContactLaunchers();
-					}
-				} else if (chatbotContainer.style.display === 'block') {
-					// Close the chat window if only the agent channel is active
-					const channels = widget.querySelectorAll(
-						'.siteleads-channel__wrapper'
-					);
-					if (channels.length === 1) {
-						//chatbotContainer.style.display = 'none';
-						chatbotContainer.classList.remove(
-							'siteleads-chatbot-opened'
-						);
-					}
-				} else {
-					//chatbotContainer.style.display = 'block';
-					chatbotContainer.classList.add('siteleads-chatbot-opened');
-				}
-			}
-		});
-
-		const chatbotWrapper = chatbotContainer.querySelector(
-			'.siteleads-chatbot-container__wrapper'
-		);
-
-		const onLoad = () => {
-			const chatbotDocument = chatbotWrapper?.shadowRoot;
-			let expectedTarget = null;
-			if (chatbotDocument) {
-				chatbotDocument.addEventListener('click', (e) => {
-					expectedTarget =
-						expectedTarget ||
-						chatbotDocument.querySelector('header button');
-					if (
-						e.target !== expectedTarget &&
-						!expectedTarget.contains(e.target)
-					) {
-						return;
-					}
-					reopenCtaBarIfInView();
-					chatbotContainer.classList.remove(
-						'siteleads-chatbot-opened'
-					);
-				});
-			}
-		};
-
-		// add mutation observer to detect when data-siteleads-widget-initialized is added
-		const observer = new MutationObserver((mutationsList) => {
-			for (const mutation of mutationsList) {
-				if (mutation.type === 'attributes') {
-					if (
-						mutation.attributeName ===
-						'data-siteleads-widget-initialized'
-					) {
-						onLoad();
-						observer.disconnect(); // Stop observing after initialization
-					}
-				}
-			}
-		});
-
-		chatbotWrapper.addEventListener(
-			'siteleads-chat-widget-initialized',
-			() => {
-				onLoad();
-				observer.disconnect(); // Stop observing after initialization
-			}
-		);
-
-		observer.observe(chatbotWrapper, {
-			attributes: true, // Listen for attribute changes
-		});
-	}
-}
 
 function removeAnimationOnClick(locationRoot) {
 	const allWidgets = locationRoot.querySelectorAll(
@@ -685,12 +521,25 @@ const addCustomizerPreviewRestrictions = (root) => {
 		}
 		return null;
 	};
+	function isInWpCustomizerPreviewIframe() {
+		try {
+			const parentBody = window?.parent?.document?.body;
 
+			if (!parentBody) {
+				return false;
+			}
+
+			return parentBody?.classList?.contains?.('wp-customizer');
+		} catch (e) {
+			return false;
+		}
+	}
 	if (!window.wp) {
 		return;
 	}
 
-	const isCustomizerPreview = !!window.wp?.customize?.preview;
+	const isCustomizerPreview =
+		!!window.wp?.customize?.preview && isInWpCustomizerPreviewIframe();
 
 	const shouldRestrictLinks = isCustomizerPreview || hasDontOpenLinksParam();
 
@@ -701,9 +550,12 @@ const addCustomizerPreviewRestrictions = (root) => {
 	const preventDefault = (e) => {
 		e.stopPropagation();
 		e.preventDefault();
+		e.stopImmediatePropagation();
 	};
 	const preventClicksOnLinks = () => {
-		const links = root?.querySelectorAll('a.siteleads-channel');
+		const links = root?.querySelectorAll(
+			'a.siteleads-channel, .siteleads-button'
+		);
 		links.forEach((node) => {
 			node.addEventListener('click', preventDefault, true);
 		});
@@ -848,42 +700,8 @@ const start = async () => {
 
 		initAnimations(widget);
 		initWechat(widget);
-		//#if PRO
-		initChangePageTitle(widget);
-		//#endif
 
-		const widgetScripts = scripts.filter((script) => script.widget === id);
-
-		for (const script of widgetScripts) {
-			if (script.type === 'url') {
-				const scriptEl = document.createElement('script');
-				scriptEl.src = script.value;
-				scriptEl.onerror = () => {
-					widget.removeAttribute('data-init-state');
-					widget
-						.querySelectorAll(`[data-channel="aiAgent"]`)
-						.forEach((channel) => {
-							const toRemove =
-								channel?.closest(
-									'.siteleads-channel__wrapper'
-								) || channel;
-							toRemove?.remove();
-						});
-
-					if (
-						widget.querySelectorAll(`[data-channel]`).length === 0
-					) {
-						widget.remove();
-					}
-				};
-				document.body.appendChild(scriptEl);
-			}
-
-			if (script.type === 'config') {
-				const { prop, settings } = script.value;
-				window[prop] = settings;
-			}
-		}
+		// Scripts registered by PRO features ( the AI Assistant ): the free plugin loads none.
 	});
 
 	await Promise.allSettled(promises);
@@ -904,7 +722,6 @@ const start = async () => {
 	// Location refers to the widget container position, left or right of the screen
 	locationRoots.forEach((locationRoot) => {
 		initWidgets(locationRoot, () => {
-			initChatbotWindow(locationRoot);
 			removeAnimationOnClick(locationRoot);
 			removePendingMessagesOnClick(locationRoot);
 

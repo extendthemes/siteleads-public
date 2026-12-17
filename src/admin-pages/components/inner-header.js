@@ -1,6 +1,7 @@
 import { __ } from '@wordpress/i18n';
 import { withErrorBoundary } from '@siteleads/admin-pages/components/error-boundery';
 import {
+	IS_AI_AVAILABLE,
 	getAssetPath,
 	getSearchParam,
 	updateSearchParam,
@@ -14,7 +15,6 @@ import { Send } from 'lucide-react';
 import _ from 'lodash';
 import { ProFeature } from './pro-feature';
 import { PRO_FEATURES } from './pro-features/utils';
-import { openProModal } from './pro-features/pro-modal';
 
 const widgetEditInnerPages = [
 	'channel-selection',
@@ -26,15 +26,8 @@ const widgetEditInnerPages = [
 const widgetListingInnerPages = ['widgets', 'welcome'];
 
 const InnerHeader = () => {
-	const {
-		isReady,
-		initNewWidget,
-		pluginData,
-		hasWidgets,
-		hasAgents,
-		isSaving,
-		firstWidgetId,
-	} = usePluginData();
+	const { isReady, initNewWidget, pluginData, hasWidgets, isSaving } =
+		usePluginData();
 	const {
 		currentPage,
 		changePageTo,
@@ -146,27 +139,17 @@ const InnerHeader = () => {
 
 	const widgetCreateButtons = (
 		<>
-			<Button
-				variant={'assistant'}
-				onClick={() => {
-					if (hasAgents) {
-						return openProModal(PRO_FEATURES.agents_add_more);
-					}
-
-					if (firstWidgetId) {
-						setCurrentWidgetId(firstWidgetId);
-						return setTimeout(() => {
-							setCreateAgentSource('external');
-							setIsCreateAgentModalOpen(true);
-						}, 0);
-					}
-
-					setCreateAgentSource('external');
-					setIsCreateAgentModalOpen(true);
-				}}
-			>
-				{__('Create AI Assistant', 'siteleads')}
-			</Button>
+			{IS_AI_AVAILABLE && (
+				<Button
+					variant={'assistant'}
+					onClick={() => {
+						setCreateAgentSource('external');
+						setIsCreateAgentModalOpen(true);
+					}}
+				>
+					{__('Create AI Assistant', 'siteleads')}
+				</Button>
+			)}
 
 			<ProFeature
 				component={Button}

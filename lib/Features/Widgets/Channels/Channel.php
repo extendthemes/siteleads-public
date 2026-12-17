@@ -4,8 +4,12 @@ namespace SiteLeads\Features\Widgets\Channels;
 
 use SiteLeads\Core\DataHelper;
 use SiteLeads\Utils;
-use IlluminateAgnostic\Arr\Support\Arr;
+use SiteLeads\Core\Arr;
 use SiteLeads\Features\Widgets\FCWidgetsManager;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 class Channel extends DataHelper {
 
@@ -98,7 +102,7 @@ class Channel extends DataHelper {
 			$initialAttrs['style'] = $this->getChannelIconStyles( true );
 		}
 
-		$attributes = $this->getLinkAttributes( $contactPath, $initialAttrs, true );
+		$attributes = $this->getLinkAttributes( $contactPath, $initialAttrs );
 
 		if ( ! $this->canRenderContact( $contactPath ) ) {
 			return false;
@@ -184,7 +188,7 @@ class Channel extends DataHelper {
 
 		?>
 		<span class="sl-channel-contact-icon" style="--sl-icon-color: <?php echo esc_attr( $bgColor ); ?>;">
-			<?php echo $icon;  // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- icon is already escaped when setting $src or is a static asset ?>
+			<?php echo wp_kses( $icon, Utils::getIconAllowedHtml() ); ?>
 		</span>
 		<?php
 	}
@@ -195,6 +199,7 @@ class Channel extends DataHelper {
 	 * If a channel has only one contact, it will be used as the main button (channel button)
 	 * If a channel has multiple contacts, it will be used in the launcher
 	 * $index - contact index in the children array (-1 for main channel button)
+	 * $attributes - the link attributes, as getLinkAttributes() returns them (array)
 	 */
 	public function printContactButton( $index, $attributes, $label = '', $hasAvatar = false ) {
 		if ( ! $this->canRenderContact( "children.{$index}" ) ) {
@@ -242,20 +247,12 @@ class Channel extends DataHelper {
 		}
 
 		?>
-		<a class="siteleads-channel siteleads-channel__<?php echo esc_attr( $this->name ); ?>" 
-		<?php
-		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $attributes is properly escaped in getLinkAttributes method
-		echo $attributes;
-		?>
-		>
+		<a class="siteleads-channel siteleads-channel__<?php echo esc_attr( $this->name ); ?>"<?php Utils::printHtmlAttributes( $attributes ); ?>>
 			<span
 				class="<?php echo esc_attr( implode( ' ', $classes ) ); ?>"
 				style="<?php echo esc_attr( Utils::convertStyleArrayToString( $styles ) ); ?>"
 			>
-					<?php
-						// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $icon is already escaped when setting $src or is a static asset
-						echo $icon;
-					?>
+					<?php echo wp_kses( $icon, Utils::getIconAllowedHtml() ); ?>
 				</span>
 			<span class="siteleads-channel__label"><?php echo esc_html( $label ); ?></span>
 		</a>
@@ -316,10 +313,7 @@ class Channel extends DataHelper {
 				<span class="siteleads-channel__icon"
 						style="<?php echo esc_attr( Utils::convertStyleArrayToString( $styles ) ); ?>"
 				>
-					<?php
-						// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $icon is already escaped when setting $src or is a static asset
-					echo $icon;
-					?>
+					<?php echo wp_kses( $icon, Utils::getIconAllowedHtml() ); ?>
 				</span>
 				<span class="siteleads-channel__label"><?php echo esc_html( $text ); ?></span>
 			</a>
@@ -392,10 +386,7 @@ class Channel extends DataHelper {
 					style="--sl-channels-icon-color: white;"
 				>
 					<div>
-						<?php
-						// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $icon is already escaped when setting $src or is a static asset
-						echo $icon;
-						?>
+						<?php echo wp_kses( $icon, Utils::getIconAllowedHtml() ); ?>
 						<span class="siteleads-contact-launcher__content__header-title"
 								style="<?php echo esc_attr( $headlineStyle ); ?>">
 							<?php echo esc_html( $headlineValue !== '' ? $headline['value'] : $label ); ?>
@@ -445,7 +436,7 @@ class Channel extends DataHelper {
 				$data['data-contact-id'] = $contact['id'];
 				$data['data-is-online']  = $isOnline ? 'true' : 'false';
 			}
-			$attributes = $this->getLinkAttributes( $contactPath, $data, true );
+			$attributes = $this->getLinkAttributes( $contactPath, $data );
 
 			$default_channel_label = $this->getChannelProp( 'label' );
 
@@ -549,18 +540,7 @@ class Channel extends DataHelper {
 		$attributes = array_merge( $default_attributes, $attributes );
 
 		if ( $as_string ) {
-			$attrs = array();
-			foreach ( $attributes as $key => $value ) {
-
-				if ( $value === 'javascript:void(0);' ) {
-					$attrs[] = $key . '="javascript:void(0);"';
-					continue;
-				}
-
-				$attrs[] = $key . '="' . esc_attr( $value ) . '"';
-			}
-
-			return implode( ' ', $attrs );
+			return Utils::htmlAttributesToString( $attributes );
 		}
 
 		return $attributes;
@@ -645,7 +625,8 @@ class Channel extends DataHelper {
 				$attrs['href'] = self::maybeTransformToLink( $value, 'https://instagram.com/%s' );
 				break;
 			case 'wechat':
-				$attrs['href'] = $value;
+				// The WeChat QR code image: only a web URL.
+				$attrs['href'] = esc_url_raw( $value, array( 'http', 'https' ) );
 				break;
 			case 'telegram':
 				if ( strpos( $value, '@' ) === 0 ) {

@@ -97,48 +97,6 @@ export const setPreviewData = async (pluginData) => {
 
 export const setPreviewDataDebounced = _.debounce(setPreviewData, 1000);
 
-export const setPreviewAgentData = async (id, settings, onSuccess = null) => {
-	try {
-		const response = await triggerAdminAction(
-			'siteleads_set_preview_agent_data',
-			{
-				id,
-				settings,
-			}
-		);
-
-		if (onSuccess) {
-			onSuccess();
-		}
-
-		return response;
-	} catch (error) {
-		console.error('Failed to set preview agent data:', error);
-	}
-
-	return null;
-};
-
-export const setPreviewAgentDataDebounced = _.debounce(
-	setPreviewAgentData,
-	1000
-);
-
-export const buildIframeURL = (rel, params = {}) => {
-	// ltrim rel
-	rel = rel.replace(/^\/+/, '');
-	// rtrim url
-	const url = window.siteLeadsUtils.siteLeadsChatbotRootUrl.replace(
-		/\/+$/,
-		''
-	);
-
-	return addQueryArgs(`${url}/${rel}`, {
-		...params,
-		websiteURL: window.siteLeadsUtils.base_url,
-		apiKey: window.siteLeadsUtils.siteLeadsAIKey ?? '',
-	});
-};
 
 export const stringTimeToMinutes = (timeString) => {
 	const [hours, minutes] = timeString.split(':');
@@ -215,85 +173,6 @@ export const fillDateGaps = (data, startDate = null, endDate = null) => {
 	return response;
 };
 
-let savedAuthToken = null;
-export const loginWithApiKey = async () => {
-	if (savedAuthToken) {
-		return savedAuthToken;
-	}
-
-	if (!window.siteLeadsUtils.siteLeadsAIKey) {
-		return null;
-	}
-
-	const url = `${window.siteLeadsUtils.siteLeadsChatbotRootUrl}/api/auth/login-with-key`;
-	try {
-		const response = await fetch(url, {
-			method: 'POST',
-			headers: {
-				'Content-Type': 'application/json',
-			},
-			body: JSON.stringify({
-				apiKey: window.siteLeadsUtils.siteLeadsAIKey,
-			}),
-		});
-
-		if (!response.ok) {
-			console.error('Login failed:', response.statusText);
-			return null;
-		}
-
-		const data = await response.json();
-		savedAuthToken = data?.token || null;
-
-		return savedAuthToken;
-	} catch (error) {
-		console.error('Error during login:', error);
-		return null;
-	}
-};
-
-/**
- * Fetches data from the AI server with authentication.
- * @param {string}  endpoint - The API endpoint to fetch from
- * @param {Object}  data     - Optional request configuration
- * @param {boolean} skipAuth - If true, skips adding the Authorization header
- * @return {Promise<Response>} The fetch response
- */
-export const fetchAIServer = async (endpoint, data = {}, skipAuth = false) => {
-	const authToken = await loginWithApiKey();
-
-	if (!authToken && !skipAuth) {
-		throw new Error('Authentication failed. No token received.');
-	}
-
-	const finalData = {
-		...data,
-		headers: {
-			...(data.headers || {}),
-			Authorization: authToken ? `Bearer ${authToken}` : '',
-			'Content-Type': 'application/json',
-		},
-	};
-
-	endpoint = endpoint.replace(/^\//, ''); // Ensure no leading slash
-
-	const url = `${window.siteLeadsUtils.siteLeadsChatbotRootUrl}/${endpoint}`;
-
-	const response = await fetch(url, finalData);
-
-	if (!response.ok) {
-		const errorText = await response.text();
-		throw new Error(
-			`Request failed with status ${response.status}: ${errorText}`
-		);
-	}
-
-	return response;
-};
-
-export const fetchAIServerAnonymous = async (endpoint, data = {}) => {
-	return await fetchAIServer(endpoint, data, true);
-};
 
 export const formatCompact = (
 	value,

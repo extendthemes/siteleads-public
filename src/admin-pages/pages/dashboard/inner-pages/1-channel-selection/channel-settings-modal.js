@@ -190,13 +190,8 @@ const ChannelSettingsModal = ({
 	const [open, setOpen] = useState(false);
 
 	const onOpenModal = () => {
-		// #if FREE
 		openProModal(PRO_FEATURES.channel_scheduling);
-		//#endif
 
-		//#if PRO
-		setOpen(true);
-		//#endif
 	};
 
 	return (

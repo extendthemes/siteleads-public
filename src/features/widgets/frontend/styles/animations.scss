@@ -225,31 +225,4 @@
 		}
 	}
 
-	//#if PRO
-	.siteleads-widget[data-device="mobile"] {
-		@keyframes sl-expand-height {
-			0% {
-				transform: scaleY(0);
-				opacity: 0;
-			}
-
-			100% {
-				transform: scaleY(1);
-				opacity: 1;
-			}
-		}
-
-		@keyframes sl-collapse-height {
-			0% {
-				transform: scaleY(1);
-				opacity: 1;
-			}
-			100% {
-				transform: scaleY(0);
-				opacity: 0;
-			}
-		}
-	}
-
-	//#endif
 }

@@ -66,6 +66,8 @@ const IframeBottomNav = ({
 					<a
 						href={addQueryArgs(window.siteLeadsUtils.base_url, {
 							'siteleads-live-preview': true,
+							'siteleads-preview-nonce':
+								window.siteLeadsUtils.preview_nonce,
 							widgetId,
 							'sl-preview-rand': Date.now(),
 						})}

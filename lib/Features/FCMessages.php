@@ -5,6 +5,10 @@ namespace LeadGreet\Features;
 use SiteLeads\Core\DataHelper;
 use SiteLeads\Core\Singleton;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 class FCMessages extends DataHelper {
 	use Singleton;
 

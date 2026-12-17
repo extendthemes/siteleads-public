@@ -32,6 +32,8 @@ const DisabledOnStep3Notice = () => {
 					<a
 						href={addQueryArgs(window.siteLeadsUtils.base_url, {
 							'siteleads-live-preview': true,
+							'siteleads-preview-nonce':
+								window.siteLeadsUtils.preview_nonce,
 							widgetId: currentWidgetId,
 							'sl-preview-rand': Date.now(),
 						})}

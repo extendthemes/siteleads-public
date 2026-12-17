@@ -1,5 +1,12 @@
 import _ from 'lodash';
 
+/**
+ * The AI Assistant is a PRO feature. In the free build this is false, so the checks for an AI
+ * Assistant ( IS_AI_AVAILABLE && ... ) are false even for widgets saved with one.
+ */
+export const IS_AI_AVAILABLE =
+	false;
+
 function convertObjectsToArrays(input) {
 	if (_.isEmpty(input)) {
 		return input;
@@ -8,20 +15,13 @@ function convertObjectsToArrays(input) {
 		return input.map(convertObjectsToArrays);
 	} else if (input && typeof input === 'object') {
 		const keys = Object.keys(input);
-		const isArrayLike = keys.every((key, i) => {
-			if (_.isNumber(key)) {
-				return true;
-			}
-			const parsedKey = parseInt(key);
-			if (!isNaN(parsedKey)) {
-				return true;
-			}
-
-			return false;
+		const isArrayLike = keys.every((key) => {
+			const parsedKey = parseInt(key, 10);
+			return !isNaN(parsedKey) && String(parsedKey) === key;
 		});
 
 		if (isArrayLike) {
-			return keys.map((key) => convertObjectsToArrays(input[key]));
+			return Object.values(input).map(convertObjectsToArrays);
 		}
 		const result = {};
 		for (const key in input) {
@@ -94,6 +94,10 @@ const arraySwapItems = (items, newIndex, oldIndex) => {
 };
 
 const getAgentIds = (widgets_ = null) => {
+	if (!IS_AI_AVAILABLE) {
+		return [];
+	}
+
 	const widgets = widgets_ || window.siteLeadsUtils.widgets;
 	const agentsData = Object.keys(widgets)
 		.map((widgetId) =>
@@ -116,6 +120,10 @@ const getAgentIds = (widgets_ = null) => {
 };
 
 const getAgentsById = () => {
+	if (!IS_AI_AVAILABLE) {
+		return [];
+	}
+
 	const widgets = window.siteLeadsUtils.widgets;
 	const agentsData = Object.keys(window.siteLeadsUtils.widgets)
 		.map((widgetId) =>

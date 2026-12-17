@@ -27,6 +27,10 @@
 	<property name="zip_dir" value="${basedir}/../zip" />
 	<property name="compose_dir" value="${basedir}/../compose" />
 
+	<condition property="DASHBOARD_URL" value="${env.DASHBOARD_URL}" else="https://cloud.siteleads.ai">
+		<isset property="env.DASHBOARD_URL" />
+	</condition>
+
 	<!-- determine plugin version number -->
 	<condition property="version" value="${env.VERSION}" else="${env.VERSION_BASE}">
 		<isset property="env.VERSION" />
@@ -120,6 +124,8 @@
 	</target>
 	<target description="Set Version" name="set_version">
 		<replace file="${build_dir}/siteleads.php" token="@@plugin-name@@" value="${plugin-name}" />
+		<replace file="${build_dir}/siteleads.php" token="https://cloud.siteleads.ai" value="${DASHBOARD_URL}" />
+
 		<replace file="${build_dir}/siteleads.php" token="@@buildversion@@" value="${build_version}" />
 		<replace file="${build_dir}/siteleads.php" token="@@buildnumber@@"
 			value="${env.BUILD_NUMBER}" />
@@ -169,6 +175,7 @@
 				<exclude name="**\*.sh" />
 				<exclude name="**/.github/**" />
 				<exclude name="**/.github" />
+				<exclude name="**/.wp-env*.json" />
 				<exclude name="**\.*" />
 				<exclude name="**\*components.json" />
 				<exclude name="**\*postcss.config.js" />

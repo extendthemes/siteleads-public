@@ -10,7 +10,6 @@ import {
 import { useDataHelper, usePageData, usePluginData } from '@siteleads/core';
 import _ from 'lodash';
 import { toast } from 'sonner';
-import { EVENT_TYPE } from '@siteleads/admin-pages/hooks/use-chatbot-integration';
 
 const ValidationContext = createContext({});
 
@@ -201,16 +200,11 @@ const ValidationContextWrapper = memo(({ children }) => {
 				return false;
 			}
 
-			const messagePayload = {
-				type: EVENT_TYPE.PLUGIN_SAVE,
-				changedData: pluginDataDiff?.props?.channels?.aiAgent || {},
-			};
 
 			await onChangePluginData(pluginData, { withSave: true });
 
 			afterSave?.();
 
-			emitMessageToIframes(messagePayload);
 
 			return true;
 		},

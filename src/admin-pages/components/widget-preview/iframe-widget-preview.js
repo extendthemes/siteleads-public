@@ -21,7 +21,6 @@ import UnavailableOnDeviceNotice from '@siteleads/admin-pages/components/widget-
 import DisabledOnStep3Notice from '@siteleads/admin-pages/components/widget-preview/disabled-on-step3-notice';
 import IframeBottomNav from '@siteleads/admin-pages/components/widget-preview/iframe-bottom-nav';
 import NoChannelsNotice from '@siteleads/admin-pages/components/widget-preview/no-channels-notice';
-import { EVENT_TYPE } from '@siteleads/admin-pages/hooks/use-chatbot-integration';
 import isEqual from 'react-fast-compare';
 import { useDebounce } from '@wordpress/compose';
 
@@ -131,41 +130,12 @@ const _IframeWidgetPreview = ({ className, asPopover = false }) => {
 		}
 	}, [widgetData, currentPage.path]);
 
-	useEffect(() => {
-		const handleAgentSettingsUpdate = (event) => {
-			if (
-				event.origin !== window.siteLeadsUtils.siteLeadsChatbotRootUrl
-			) {
-				return;
-			}
-
-			const { type, agentId, name } = event.data;
-			if (type === EVENT_TYPE.AGENT_SETTINGS_UPDATED) {
-				const newHash = Date.now().toString();
-				setRefreshHash(newHash);
-
-				// Update agent name in all widgets that use this agent
-
-				if (agentId && name && pluginData) {
-					const updatedPluginData = _.cloneDeep(pluginData);
-
-					// Save the updated plugin data
-					onChangePluginData(updatedPluginData, {
-						withSave: true,
-					});
-				}
-			}
-		};
-
-		window.addEventListener('message', handleAgentSettingsUpdate);
-
-		return () =>
-			window.removeEventListener('message', handleAgentSettingsUpdate);
-	}, [onChangePluginData, pluginData, widgetData]);
+	// The AI Assistant settings changed in SiteLeads Cloud: refresh the preview (PRO).
 
 	const previewUrl = useMemo(() => {
 		return addQueryArgs(window.siteLeadsUtils.base_url + '/', {
 			'siteleads-preview': true,
+			'siteleads-preview-nonce': window.siteLeadsUtils.preview_nonce,
 			'chat-opened-by-default': isAgentSettingsPage || isAIAutoOpened,
 			'preview-device': activeDevice,
 			'sl-preview-rand': Date.now(),

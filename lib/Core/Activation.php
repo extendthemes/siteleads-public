@@ -27,6 +27,13 @@ class Activation {
 			function () {
 				if ( get_option( 'siteleads_activation_redirect', false ) ) {
 					delete_option( 'siteleads_activation_redirect' );
+
+					// Several plugins activated at once ( Plugins > Bulk actions > Activate ): stay on the plugins page.
+					// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- only checks the flag WordPress adds after a bulk activation
+					if ( isset( $_GET['activate-multi'] ) || is_network_admin() ) {
+						return;
+					}
+
 					wp_safe_redirect( admin_url( 'admin.php?page=siteleads' ) );
 					exit;
 				}

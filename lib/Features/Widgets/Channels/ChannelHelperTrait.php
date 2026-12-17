@@ -2,6 +2,10 @@
 
 namespace SiteLeads\Features\Widgets\Channels;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 trait ChannelHelperTrait {
 
 	public function getChannelProp( $path, $defaultValue = null ) {

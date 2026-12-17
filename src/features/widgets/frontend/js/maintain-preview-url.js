@@ -6,7 +6,7 @@
 	const previewKey = 'siteleads-live-preview';
 	const widgetIdKey = 'widgetId';
 	const queryParam = new URLSearchParams(location.search);
-	const otherKeys = ['sl-preview-rand'];
+	const otherKeys = ['sl-preview-rand', 'siteleads-preview-nonce'];
 
 	const previewValue = queryParam.get(previewKey);
 	const widgetIdValue = queryParam.get(widgetIdKey);

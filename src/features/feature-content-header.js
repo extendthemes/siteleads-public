@@ -1,5 +1,6 @@
 import { SaveButton } from '@siteleads/controls';
 import {
+	IS_AI_AVAILABLE,
 	getAssetPath,
 	getSearchParam,
 	updateSearchParam,
@@ -140,10 +141,9 @@ const FeatureContentHeader = (props) => {
 	const { dataHelper } = useDataHelper();
 	const [showProModal, setShowProModal] = useState(false);
 	const isTryingAgent = dataHelper.getProp('isTryingAgent', null);
-	const hasAiAgent = !!dataHelper.getProp(
-		'channels.aiAgent.chatbotData.id',
-		false
-	);
+	const hasAiAgent =
+		IS_AI_AVAILABLE &&
+		!!dataHelper.getProp('channels.aiAgent.chatbotData.id', false);
 	const [steps, setSteps] = useState([]);
 	const page = getSearchParam('page');
 
@@ -301,16 +301,20 @@ const FeatureContentHeader = (props) => {
 						>
 							{__('Create widget', 'siteleads')}
 						</Button>
-						<Button
-							variant={'primary'}
-							className={'ai-button siteleads__button--gradient'}
-							onClick={() => {
-								setCreateAgentSource(currentPage.path);
-								setIsCreateAgentModalOpen(true);
-							}}
-						>
-							{__('Create AI Assistant', 'siteleads')}
-						</Button>
+						{IS_AI_AVAILABLE && (
+							<Button
+								variant={'primary'}
+								className={
+									'ai-button siteleads__button--gradient'
+								}
+								onClick={() => {
+									setCreateAgentSource(currentPage.path);
+									setIsCreateAgentModalOpen(true);
+								}}
+							>
+								{__('Create AI Assistant', 'siteleads')}
+							</Button>
+						)}
 					</>
 				)}
 				{(showSaveButton || pluginDataHasChanges) &&

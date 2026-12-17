@@ -2,7 +2,11 @@
 
 namespace SiteLeads\Features\Greetings;
 
-use IlluminateAgnostic\Arr\Support\Arr;
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+use SiteLeads\Core\Arr;
 use SiteLeads\Features\Widgets\FCWidgets;
 use SiteLeads\Utils;
 
@@ -101,22 +105,30 @@ class GreetingRenderer {
 			'style'                => $style,
 		);
 
-		$args_string = '';
-		foreach ( $args as $key => $value ) {
-			$args_string = sprintf( '%s %s="%s"', $args_string, esc_attr( $key ), esc_attr( $value ) );
+		$file = static::getGreetingTemplateFile( $greeting_data );
+		if ( ! $file ) {
+			return;
 		}
 
-		$content = static::loadGreetingContent( $greeting_data );
-
-		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $content is generated from our own templates and is safe to output
-		printf( '<div %s>%s</div>', $args_string, $content );
+		?>
+		<div<?php Utils::printHtmlAttributes( $args ); ?>>
+			<?php
+			// The greeting templates escape everything they print.
+			include $file;
+			?>
+		</div>
+		<?php
 	}
 
-	public static function loadGreetingContent( $greeting_data ) {
+	/**
+	 * @return string|null The template file of the greeting, null when there is none. Type and
+	 *                     template are slugs: they can not point outside the templates folder.
+	 */
+	public static function getGreetingTemplateFile( $greeting_data ) {
 		$type = Arr::get( $greeting_data, 'type', 'simple' );
 
 		if ( ! in_array( $type, self::$types, true ) ) {
-			return '';
+			return null;
 		}
 
 		$template          = Arr::get( $greeting_data, 'template', 'default' );
@@ -126,17 +138,28 @@ class GreetingRenderer {
 			$template = $template_override;
 		}
 
+		if ( ! is_string( $template ) || ! preg_match( '/^[A-Za-z0-9_-]+$/', $template ) ) {
+			return null;
+		}
+
 		$file = __DIR__ . '/templates/' . $type . '/' . $template . '.php';
 		$file = apply_filters( 'siteleads_greeting_template_file', $file, $type, $template, $greeting_data );
 		$file = wp_normalize_path( $file );
 
-		if ( file_exists( $file ) ) {
-			ob_start();
-			include $file;
-			return ob_get_clean();
+		return file_exists( $file ) ? $file : null;
+	}
+
+	public static function loadGreetingContent( $greeting_data ) {
+		$file = static::getGreetingTemplateFile( $greeting_data );
+
+		if ( ! $file ) {
+			return '';
 		}
 
-		return '';
+		ob_start();
+		include $file;
+
+		return ob_get_clean();
 	}
 
 	public static function renderStyleVars( $greeting_data ) {

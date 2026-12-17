@@ -1,6 +1,10 @@
 <?php
 
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 return array(
 	array(
 		'template' => 'template-1',

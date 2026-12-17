@@ -11,7 +11,6 @@ import { useDataHelper } from '@siteleads/core';
 import { getAgentIds, getSearchParam } from '@siteleads/utils';
 import { DEFAULT_LIMITS, defaultOptions } from './config';
 import { analyticsEndpointGenerator } from '@siteleads/admin-pages/pages/analytics-page/inner-pages/utils';
-import { fetchAIServer } from '@siteleads/admin-pages/pages/utils';
 import _ from 'lodash';
 
 const AnalyticsContext = createContext({});
@@ -115,39 +114,7 @@ const AnalyticsContextWrapper = memo(({ children }) => {
 			return;
 		}
 
-		const { data: analyticsData, limits: nextLimits } = await fetchAIServer(
-			analyticsEndpointGenerator({ startDate, endDate, agentIds })
-		).then((res) => res.json());
-
-		if (!analyticsData || Object.keys(analyticsData).length === 0) {
-			return;
-		}
-
-		setAgentsData(analyticsData);
-
-		let totalConversations = 0;
-		let totalLeads = 0;
-
-		agentIds.forEach((agentId) => {
-			totalConversations += analyticsData?.[agentId].totalChats ?? 0;
-			totalLeads += analyticsData?.[agentId].totalLeads ?? 0;
-		});
-
-		setTotalConversations(totalConversations);
-		setTotalLeads(totalLeads);
-		setLimits(nextLimits);
-
-		setAgentOptions([
-			...defaultOptions,
-			...agentIds.map((agentId) => {
-				return {
-					label:
-						analyticsData?.[agentId].chatbotName ||
-						`Agent ${agentId}`,
-					value: agentId + '', // convert to string
-				};
-			}),
-		]);
+		// The AI Assistant stats come from SiteLeads Cloud (PRO).
 	}, [startDate, endDate, agentIds]);
 
 	const loadData = useCallback(async () => {

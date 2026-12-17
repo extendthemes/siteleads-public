@@ -22,6 +22,7 @@ import { PRO_FEATURES } from '@siteleads/admin-pages/components/pro-features/uti
 import TooltipWrapper, {
 	TooltipInfoIcon,
 } from '@siteleads/shadcn-ui/components/wrapped/tooltip-wrapper';
+import { IS_AI_AVAILABLE } from '@siteleads/utils';
 
 const name = 'popupView';
 
@@ -29,10 +30,9 @@ export default withErrorBoundary(() => {
 	const { dataHelper } = useDataHelper();
 	const { activeDevice, setActiveDevice } = usePageData();
 	const value = dataHelper.getProp(name);
-	const hasAiAgent = dataHelper.getProp(
-		'channels.aiAgent.chatbotData.id',
-		false
-	);
+	const hasAiAgent =
+		IS_AI_AVAILABLE &&
+		dataHelper.getProp('channels.aiAgent.chatbotData.id', false);
 
 	const channelsNo = dataHelper.getProp('activeChannels', []).length;
 

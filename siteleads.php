@@ -6,10 +6,10 @@
  * Author: ExtendThemes
  * Author URI: https://extendthemes.com
  * Version: @@buildversion@@
- * License: GPL3+
- * License URI: https://www.gnu.org/licenses/gpl-2.0.txt
+ * License: GPLv3 or later
+ * License URI: https://www.gnu.org/licenses/gpl-3.0.html
  * Text Domain: siteleads
- * Requires PHP: 7.4
+ * Requires PHP: 7.2
  * Requires at least: 6.8
  */
 
@@ -67,10 +67,6 @@ define( 'SITELEADS_ROOT_DIR', plugin_dir_path( __FILE__ ) );
 define( 'SITELEADS_LOGO_PATH', SITELEADS_ROOT_DIR . '/assets/icons/logo-icon.svg' );
 define( 'SITELEADS_LOGO_URL', SITELEADS_ROOT_URL . '/assets/icons/logo-icon.svg' );
 define( 'SITELEADS_LOGO_SVG', file_get_contents( SITELEADS_LOGO_PATH ) );
-
-if ( ! defined( 'SITELEADS_DASHBOARD_ROOT_URL' ) ) {
-	define( 'SITELEADS_DASHBOARD_ROOT_URL', 'https://cloud.siteleads.ai' );
-}
 
 if ( ! defined( 'SITELEADS_WEBSITE_URL' ) ) {
 	define( 'SITELEADS_WEBSITE_URL', 'https://siteleads.ai' );
